@@ -16,18 +16,19 @@ Decisions already made:
 1. A preview is enough to work with a data view. The audit, investigate and transform are optional.
 2. The audit stores no records. It only reads, and its result, the columns it detected included, replaces the data
    view's `contentAuditConfig` whole. The user's choices are kept apart in `columnChoiceConfigs`, because the audit only
-   advises. Opening an item audits its first 4 KB. Later audits read from the start to 64 KB, 1 MB, 10 MB, 100 MB or the
-   end, and Stop keeps what was read, ending at a record boundary (`endAtRecordBoundary` in `objectParsing.ts`).
-   `contentAuditConfig.isComplete` says the audit reached the end of the item. A data view holds `readingConfig` (how
-   the item is read), `sampleConfig` (the first 4–64 KB as text and records, the only records saved),
-   `contentAuditConfig` (what was audited) and `columnChoiceConfigs`.
+   advises. Opening an item previews and audits its first 64 KB. The Audit menu always lists 64 KB, 1 MB, 10 MB, 100 MB
+   and All, with sizes at or past the item's size dimmed, so a changed item can be audited again in part. Every audit
+   reads from the start, and Stop keeps what was read, ending at a record boundary (`endAtRecordBoundary` in
+   `objectParsing.ts`). `contentAuditConfig.isComplete` says the audit reached the end of the item. A data view holds
+   `readingConfig` (how the item is read), `sampleConfig` (up to the first 64 KB as text, with records saved only for
+   an item that has no text, such as a table), `contentAuditConfig` (what was audited) and `columnChoiceConfigs`.
 3. A data view's records are loaded into a store, re-read from the source using each column's type: the type the user
    chose, otherwise the type detected by the audit or the preview. They stay saved on OPFS across sessions, and are
    loaded again only when the columns or a chosen type change or the user chooses 'Load again'. If the item's header
    record differs from the preview's, nothing is loaded and any earlier load is kept. The engine reads from the source
    connector and writes to the store connector, so the records never pass through the app.
-4. There are three store connectors, and the user will choose between them. SQLite is the default. See H for the
-   evaluation.
+4. There are three store connectors, and the user chooses one per data view in the Store select on File, with Auto as
+   the default. SQLite is used when none is chosen. See H for the evaluation.
     - `dpuse-connector-dexie-js`: smallest download (43 KB gzipped) and works in every tab at once, but groups and sorts
       in memory, so it suits smaller data.
     - `dpuse-connector-sqlite-wasm`: light. The `.wasm` is 0.4 MB gzipped, and starting it takes about 15–30 MB of
@@ -46,7 +47,8 @@ Decisions already made:
    id, and a load for unsaved changes has a table of its own.
 8. Only one tab can use a store. This is an OPFS limit, not an engine one: tested in Chromium, Firefox and WebKit for
    both engines. Each connector takes a Web Lock before opening and releases it on close. A second tab gets
-   'heldElsewhere' and the app shows "Investigate is open in another tab". A 'Use here' handoff is deferred.
+   'heldElsewhere' and the app shows "Investigate is open in another tab", with 'Use it here' to take the store over
+   (`storeTakeover`, over a broadcast channel). Two tabs still can't use a store at once.
 9. DuckDB-Wasm is pinned to `1.33.1-dev110.0` (npm `latest` 1.33.1-dev57.0 doesn't write to OPFS and lacks the
    `duckdb-base.wasm` the build needs), with `apache-arrow` 17.0.0, the major version DuckDB depends on (`^17.0.0`). The
    connector's `.ncurc.json` rejects both, so 'npm run check' can't offer `latest`, and 'Check configuration files'
@@ -74,26 +76,30 @@ Decisions already made:
     preview toolbar on File, beside one message that reads the same at every stage. One pill holds Discard, Save and the step's action, and Explore goes to Explore and loads in
     one click. Leaving a data view with changes asks 'Discard changes?' with Stay and Discard.
 
-How it works, as of 2026-11-01:
+How it works, as of 2026-12-01:
 
-- `dpuse-engine/src/engine.ts` `loadObjectRecords` reads the source with `retrieveRecords`, skips the header record,
-  types each value with `constructStoreRecord` (`src/storeRecords.ts`) and hands the chunks to the store through
-  `createStoreRecordQueue`. While the queue holds more than 2 chunks, the source waits before reading on.
-- `dpuse-app/src/features/studio/dataViews/_dataViewStore.ts` holds `INVESTIGATE_STORE_CONNECTOR_ID` (SQLite, set in code
-  until there is a setting). It remembers three things in local storage: the columns each data view was loaded with
-  (`dpuse-investigate-loads`), the table each load went into (`dpuse-investigate-tables`) and the tables no longer needed
-  (`dpuse-investigate-unwanted-tables`). Save makes the draft's table the saved one. Discard and delete add tables to the
-  unwanted list, and they are dropped the next time the store opens, so nothing downloads a store's engine just to drop
-  a table. Opening the store also drops the table of a draft lost to a reload or crash.
+- `dpuse-engine/src/engine.ts` `loadObjectRecords` reads the source with `retrieveRecords`. `constructStoreRecordChunks`
+  (`src/storeRecords.ts`) skips the header record and types each value. The store pulls each chunk in turn, so the
+  source reads no further than the store has written.
+- `dpuse-app/src/features/studio/dataViews/_state/dataViewStore.ts` holds `INVESTIGATE_STORE_CONNECTOR_ID` (SQLite), used
+  when a data view has no store chosen. `dpuse-app/src/state/dataViewLoads.ts` keeps four things in local storage: the
+  columns each data view was loaded with (`dpuse-investigate-loads`), the table each load went into
+  (`dpuse-investigate-tables`), the tables no longer needed (`dpuse-investigate-unwanted-tables`) and each load's
+  per-column counts of values that did not fit (`dpuse-investigate-invalid-counts`). Save makes the draft's table the
+  saved one. Discard and delete add tables to the unwanted list, and they are dropped the next time the store opens, so
+  nothing downloads a store's engine just to drop a table. Opening the store also drops the table of a draft lost to a
+  reload or crash.
 - `InvestigateDataPanel.vue` opens the store, loads when asked with progress and Stop, shows the 'heldElsewhere' and
-  'unavailable' messages, pages through records in `Table`, and closes the store on leaving. Right after a load it lists
-  the columns with values that did not fit, each linking to that column's detail on File.
-- `dpuse-app/src/features/studio/dataViews/_dataViewDraft.ts` holds the open data view with the user's changes, in page
-  memory. `useCurrentDataView` gives the steps the draft when there is one, otherwise the saved data view. A new data view
+  'unavailable' messages, pages through records in `Table`, and closes the store on leaving. It lists the columns with
+  values that did not fit, each linking to that column's detail, on every visit, because the counts are saved with the
+  load.
+- `dpuse-app/src/features/studio/dataViews/_state/dataViewDraft.ts` holds the open data view with the user's changes, in
+  page memory. `useCurrentDataView` (`_state/dataViews.ts`) gives the steps the draft when there is one, otherwise the
+  saved data view. A new data view
   exists only as a draft, with 'new' in the URL until Save. Any change sets the indicator, and Save or Discard clears it.
-- `_dataViewColumns.ts` joins the columns from the preview or the audit with the types the user chose.
-  `selectItem/useItemAudit.ts` runs the audit, and `ColumnDetailPanel.vue` is the detail beside the Columns table, on
-  the item and explore steps.
+- `_state/dataViewColumns.ts` joins the columns from the preview or the audit with the types the user chose.
+  `selectItem/useItemAudit.ts` runs the audit, and `_columns/ColumnDetail.vue` is the detail beside the Columns table,
+  on File and Explore.
 - DuckDB connector workarounds, all in its `src/index.ts` and `src/duckdbSql.ts`:
     - DuckDB's worker starts from a blob that creates its own Trusted Types policy (`dpuse-connector-duckdb-wasm`, listed
       in the app's CSP) and `importScripts` the worker script from R2. A module worker fails under the app's CSP.
@@ -101,15 +107,18 @@ How it works, as of 2026-11-01:
       CSP forbids. Dates are staged as milliseconds and cast in SQL.
     - DuckDB leaves `duckdb/scratch/<id>/` (about 66 files) in OPFS. Each open removes the previous one, so at most one
       remains.
-- Both CSV parser tools implement `parseStream` and `parseText`: `dpuse-tool-rust-csv-core-parser` (the default, set
+- Both CSV parser tools implement `parseStream` and `parsePreview`: `dpuse-tool-rust-csv-core-parser` (the default, set
   by `DEFAULT_PARSER_TOOL_IDS` in dpuse-shared) and `dpuse-tool-adaltas-csv-parser` (`csv-parse`). The user picks one in
   the item preview, and the audit and the load use the same one. An item previewed before Rust became the default keeps
-  the parser saved with its preview. Both read the stream in 1 MB slices (see item A under Done). The Rust tool reports
-  no preview issues, because `csv-core` never reports a parse error.
+  the parser saved with its preview. Both read the stream in 1 MB slices (see item A under Done). The Rust tool finds
+  malformed quotes itself, because `csv-core` never reports a parse error. Both leave out a record they cannot read and
+  report it as an issue, in a preview and in a full read.
 
-Released: dpuse-shared 1.0.170, dpuse-development 1.0.143, dpuse-engine 1.0.233, dpuse-app 1.0.242, Adaltas CSV parser
-1.0.126, Rust CSV parser 1.0.116, SQLite connector 1.0.8, DuckDB connector 1.0.6, file store emulator connector 1.0.339,
-application emulator connector 1.0.138, dexie connector 1.0.114, dbnomics connector 1.0.113.
+Released, as of 2026-12-01: dpuse-shared 1.0.260, dpuse-development 1.1.105 (1.1.106 committed but not on npm),
+dpuse-engine 1.0.302, dpuse-app 1.0.342, Adaltas CSV parser 1.0.137, Rust CSV parser 1.0.127, JSON parser
+(`dpuse-tool-streamparser-json-parser`, alpha) 1.0.9, SQLite connector 1.0.134, DuckDB connector 1.0.155, file store
+emulator connector 1.0.388, application emulator connector 1.0.179, dexie connector 1.0.135, dbnomics connector 1.0.126.
+The engine, the app and the connectors are private, so their versions come from their release commits, not npm.
 
 ## Done
 
@@ -136,10 +145,19 @@ application emulator connector 1.0.138, dexie connector 1.0.114, dbnomics connec
     - To reproduce: generate the CSV with Python (14 columns, a long quoted notes column), bundle a worker that runs the
       tool's `parseStream` with the engine's `constructColumnAuditor`, and sample the `ps` RSS of Playwright's WebKit
       `WebContent` process every 250 ms.
-- **B ─ Store queue limit.** `createStoreRecordQueue` makes the source wait while more than 2 chunks are queued, and
-  lets it go if the store stops reading. The connector `chunk` callback may return a promise for this.
+- **B ─ Store queue limit.** Replaced in dpuse-engine 1.0.272 by `constructStoreRecordChunks`, which the store pulls
+  from, so the source never reads ahead of the store.
 - **C ─ Deleting a data view leaves its stored table.** Delete now adds the data view's tables to the unwanted list, and
   they are dropped the next time the store opens.
+- **G2 ─ File changed below its header.** `_components/itemChange.ts` compares the item's `lastModifiedAt`, and
+  `ItemChangedNotice` warns on File and Explore. It warns rather than blocking the load. (dpuse-app 1.0.294.)
+- **G3 ─ Counts of values that did not fit.** Saved with each load and shown on every visit (see How it works).
+- **E ─ Store connectors in the connection list.** They stay listed, and a store can now be opened as a source
+  (`isStoreConnection` in `src/services/storeUse.ts`, dpuse-app 1.0.288).
+- **Audit speed in JavaScript (A2 item 8).** About 20 engine commits made per-value work leaner, added fast paths for
+  common number shapes and counted values that read one way once. The WDI audit (397,000 records) fell from 14.3 s to
+  about 6.4 s under Vitest. Estimated distinct counts and coded-column detection followed, and the column detail shows
+  'about N' and the coded fact. (dpuse-engine 1.0.286 to 1.0.302, dpuse-app d6e97d69.)
 
 ## Open items
 
@@ -183,7 +201,7 @@ Inference rework (all released, in the versions listed above):
 
 - `classifyValue` (`src/dataTypes/inference/classification.ts`) says what a value is, for counting. The preview and the
   audit count through `src/dataTypes/columnTally.ts`. `convertValue` (`src/dataTypes/conversion.ts`) reads a value as
-  its column's audited type for the load, with no guessing. `tests/fixtures/inferenceCases.json` holds 179 values and
+  its column's audited type for the load, with no guessing. `tests/fixtures/inferenceCases.json` holds 313 values and
   their expected results as plain data, for the Rust port to pass too.
 - Column rules: blanks are left out of the 70%. The 70% applies to the main type (numeric, temporal), and the column
   takes the widest subtype present. A column under 70% is text, so nothing is lost. A column of only void values stays
@@ -223,69 +241,71 @@ Outstanding, in the suggested order:
    (Done.)
 3. Report parse issues from the Rust parser, such as a quote left open. Rust is now the default, and `csv-core` reports
    none itself, so the preview gives no warnings for a malformed file. The Rust reader would have to detect them. This
-   is the most important code item. (Not done.)
+   is the most important code item. (Done 2026-12-02. The Rust reader finds a quote inside a value, text after a closing
+   quote and a quote never closed, in a preview and in a full read. Every parser now skips a record it cannot read in a
+   full read and reports it, so an audit lists the issues and a load reports them as errors.)
 4. Read dates with a numeric time zone. `2023-12-31 10:11:12 +05:30` stays text, because the delimiters split the
    offset, so such a column doesn't sort as dates. `Z` and `UTC` are read. Once fixed, those values show converted to
    UTC, because the store keeps no offset. (Not done, decision pending.)
 5. Read times with milliseconds and no zone. `10:11:12.123` and `10:11:12.123Z` stay text, because `ss` is split on ':'
    only. Both are recorded as today's behaviour in `inferenceCases.json`, so a fix changes those two cases. (Not done.)
 6. Fix the time zone in the test runs of the store connectors, as the engine and the app do in `vitest.config.ts`. They
-   pass today in UTC, New York, Tokyo and Auckland, but only by hand. (Not done.)
+   pass today in UTC, New York, Tokyo and Auckland, but only by hand. (Done: all three set `Europe/Madrid` in
+   `vitest.config.ts`.)
 7. One-time port of `classifyValue` and `convertValue` to Rust, so the audit returns only the column summary and no
    value crosses into JavaScript. Most of the audit's time is inference, so this is what would make Rust much faster.
    Later changes then go into both. Both must pass `inferenceCases.json`. Changes decision 12. (Needs the user's OK.)
-8. Profile the audit again for the next hotspot before the port, so the port is of the simplest code. (Not done.)
+8. Profile the audit again for the next hotspot before the port, so the port is of the simplest code. (Done in effect:
+   see Audit speed in JavaScript under Done. Profile again before any port.)
 9. Send Arrow batches from Rust to DuckDB for the load (already under Later). One block of bytes per batch, with no
-   per-value JavaScript. Helps DuckDB only, because SQLite binds values one at a time. Needs item 7. (Not done.)
+   per-value JavaScript. Helps DuckDB only, because SQLite binds values one at a time. Needs item 7. Columnar and
+   packed-block load paths were tried in JavaScript and added little speed. (Not done.)
 10. Keep the downloaded file in OPFS during the audit, so the load reads it locally. Low value while 'Waiting for data'
     is under 1.5 s, but useful for slow connections or connectors with rate limits. (Not done.)
 11. Other formats. A parser tool declares its formats in `dataFormatIds`, and the format list already holds JSON, JSON
     Lines, Parquet and Excel. Parquet could read through DuckDB. This widens what users can open more than another CSV
     parser would. Papa Parse and uDSV were looked at and rejected: they add nothing the two parsers don't have. DuckDB's
-    own CSV reader is the one option worth revisiting. (Needs the user's decision.)
+    own CSV reader is the one option worth revisiting. JSON and JSON Lines now have a parser,
+    `dpuse-tool-streamparser-json-parser` (alpha). Parquet and Excel have none. (Partly done. Needs the user's
+    decision.)
 12. Review the pinned DuckDB and Arrow versions at each DuckDB release, for security fixes and a supported production
     release. Neither is offered by 'npm run check' any more. See the TODO at the top of the connector's `src/index.ts`.
-    (Ongoing.)
+    As of 2026-12-01 DuckDB's npm `next` is 1.33.1-dev124.0 and `latest` still 1.33.1-dev57.0. apache-arrow is at
+    21.2.0, but DuckDB still depends on 17. (Ongoing.)
 13. `eslint-plugin-n` 18.5.0 flags the browser's `Worker` as an experimental Node feature, which is a false alarm. Any
     other repo using `Worker` gets the same lint error when it updates, and needs the same disable comment with a
     reason. (Done.)
 
 ### D ─ Sort, filter and group in investigate
 
-The connectors and `queryRecords` support all three. The panel only pages. Needs the user's decision on the screen
-design.
-
-### E ─ Store connectors in the connection list
-
-The SQLite and DuckDB connectors need no sign-in, so `connectionConfigs` in `dpuse-app/src/state/configs.ts` gives them
-a connection, and they appear when choosing a connection for a new data view. Needs the user's decision on whether
-connectors that can't be a source are hidden there.
+The connectors and `queryRecords` support all three. The panel only pages: `InvestigateDataPanel.vue` queries with no
+filters, sorts or groups. `TransformDataPanel.vue` is a mock-up with hard-coded columns. Needs the user's decision on the
+screen design. (Not done.)
 
 ### F ─ Investigate engine setting
 
-`INVESTIGATE_STORE_CONNECTOR_ID` is set in code. Needs the user's decision on where the setting lives, with the
-trade-off in plain words and a confirmation before the larger DuckDB download.
+Each data view now has a Store select on File, with Auto (dpuse-app 1.0.333). `INVESTIGATE_STORE_CONNECTOR_ID` is still
+the default when none is chosen. Still to do: a confirmation before the larger DuckDB download. (Partly done.)
 
 ### G ─ Data view workflow follow-ups
 
 1. Test on a real iPhone, on DuckDB, and with an older audited data view, a chosen type surviving a return to File, and
    the Columns detail. Save, Discard, leaving and reloading were driven in Chromium on SQLite at phone and desktop size,
    and in WebKit at phone size, where the test browser has no OPFS, so records were not checked there. (Not done.)
-2. Check the file's date before a load. Today only the header record is compared, so a file changed below its header
-   loads without warning. (Not done.)
-3. Keep the per-column counts of values that did not fit. They show only right after a load. (Not done.)
+2. Check the file's date before a load. (Done, see Done.)
+3. Keep the per-column counts of values that did not fit. (Done, see Done.)
 
 ### H ─ Store connector evaluation
 
 Evaluated 2026-11-14. Sizes and timings for the released connectors come from this plan. PGlite's come from its docs
 and third-party pages, and are unverified.
 
-| Store                  | State                    | Download (gzipped)      | Memory to start | Stored size        | Tabs                       | Features                                                   |
-| ---------------------- | ------------------------ | ----------------------- | --------------- | ------------------ | -------------------------- | ---------------------------------------------------------- |
-| Dexie (IndexedDB)      | Released, 1.0.114        | 43 KB, the whole bundle | Not measured    | Largest            | Every tab at once          | Fewest. Groups and sorts in memory, so suits smaller data. |
-| SQLite Wasm            | Released, 1.0.8, default | 0.4 MB `.wasm`          | 15–30 MB        | Smaller than Dexie | One (Web Lock, decision 8) | SQL. Groups 1M rows in 0.9–1.4 s. A date takes 3.60 MB.    |
-| DuckDB Wasm            | Released, 1.0.6          | 8.4 MB `.wasm`          | 180–390 MB      | Smallest           | One (Web Lock, decision 8) | Most. Groups 1M rows in about 15 ms. A date takes 1.01 MB. |
-| PGlite (Postgres Wasm) | TODO, not built          | About 3 MB+, unverified | Not measured    | Not measured       | Multi-tab worker, built in | Postgres SQL and extensions. Safari has IndexedDB only.    |
+| Store                  | State                                 | Download (gzipped)      | Memory to start | Stored size        | Tabs                       | Features                                                   |
+| ---------------------- | ------------------------------------- | ----------------------- | --------------- | ------------------ | -------------------------- | ---------------------------------------------------------- |
+| Dexie (IndexedDB)      | Released, 1.0.135                     | 43 KB, the whole bundle | Not measured    | Largest            | Every tab at once          | Fewest. Groups and sorts in memory, so suits smaller data. |
+| SQLite Wasm            | Released, 1.0.134, default            | 0.4 MB `.wasm`          | 15–30 MB        | Smaller than Dexie | One (Web Lock, decision 8) | SQL. Groups 1M rows in 0.9–1.4 s. A date takes 3.60 MB.    |
+| DuckDB Wasm            | Released, 1.0.155                     | 8.4 MB `.wasm`          | 180–390 MB      | Smallest           | One (Web Lock, decision 8) | Most. Groups 1M rows in about 15 ms. A date takes 1.01 MB. |
+| PGlite (Postgres Wasm) | Planned, disabled in the Store select | About 3 MB+, unverified | Not measured    | Not measured       | Multi-tab worker, built in | Postgres SQL and extensions. Safari has IndexedDB only.    |
 
 Stored sizes are for the same 375,000 values (see A2, stored forms).
 
@@ -306,12 +326,12 @@ TODOs:
    app's CSP. Its docs say OPFS needs a worker, and a production Vite build needs the worker format set to ES. (Not
    done.)
 2. Multi-tab for every store. Today only Dexie works in every tab at once. OPFS lets one tab open a database (decision
-   8), so SQLite and DuckDB answer 'heldElsewhere' in a second tab. (Not done.) Options to check for each store:
+   8), so SQLite and DuckDB answer 'heldElsewhere' in a second tab, which can take the store over with 'Use it here'.
+   (Partly done.) Options to check for each store:
     - A leader tab. One tab holds the database and the other tabs send it their queries. Notion does this for SQLite,
       and PGlite's multi-tab worker does it built in.
     - wa-sqlite's `OPFSCoopSyncVFS`, which allows several connections. PowerSync reports deadlocks with it across tabs,
       unresolved when checked.
-    - The 'Use here' handoff already under Later.
 3. Sync with a remote store. A store's records stay in the browser today. Remote stores (decision 11) are separate
    connectors, not a sync of a local one. (Needs the user's decision.) Options to check:
     - RxDB. Its replication keeps a local database in step with a server, and works offline. It stores through its own
@@ -328,6 +348,112 @@ Sources: [PGlite multi-tab worker](https://pglite.dev/docs/multi-tab-worker),
 [wa-sqlite](https://docsearch.algolia.com/mcp/docs/repo/rhashimoto/wa-sqlite),
 [PowerSync deadlock report](https://github.com/powersync-ja/powersync-js/issues/785),
 [Notion on WASM SQLite](https://www.notion.com/blog/how-we-sped-up-notion-in-the-browser-with-wasm-sqlite).
+
+### I ─ Encoding checks past the first 64 KB
+
+Agreed 2026-12-01. (Not done.)
+
+The encoding is detected from the first 64 KB only (`detectTextEncoding` in
+`tools/dpuse-tool-file-previewer/src/encoding.ts`). A file that is all ASCII there gets UTF-8 assumed, so a
+Windows-1252 'é' later in the file becomes '�' and nothing says so. Two checks fix this, built on one shared routine.
+
+1. Shared routine, in `dpuse-tool-file-previewer`. It decodes bytes in chunks with one or more encodings and, for each,
+   counts the '�' characters and records where the first one is, as a byte offset and a record. It also feeds
+   non-ASCII bytes to jschardet's incremental `UniversalDetector`, so a better candidate can appear late in the file.
+   dpuse-shared gets one result type for both checks: the bytes checked, each encoding's count and first bad place, and
+   the detected candidates.
+2. Check before auditing, when the user asks. A Check menu in the Compare Encodings dialog, with the Audit menu's
+   sizes (64 KB, 1 MB, 10 MB, 100 MB, All) and sizes at or past the item's size dimmed. It runs a new file previewer
+   action beside `previewFile` that only decodes: no parsing and no type inference, so it is far quicker than an
+   audit. It shows each candidate's count and first bad place, with a link to it, and any newly detected candidate.
+   The user picks the encoding, then audits once.
+3. Check during the audit, as the safety net. Both CSV parser tools already decode in chunks while auditing. They pass
+   the chunks through the shared routine for the chosen encoding only. Detection carries on only when the first 64 KB
+   gave no evidence or was unsure. The Encoding select and the audit status then warn, for example "Audit found 37
+   characters UTF-8 can't read. Windows-1252 fits better", with a link that opens Compare Encodings at the first bad
+   record. The values audited were read with the wrong characters, so the user changes the encoding and audits again.
+   That second pass happens only when the encoding was wrong. (Part done 2026-12-02: both CSV parser tools count the
+   '�' characters in all an audit or a load reads, and the data view summary shows the counts. Not done: the shared
+   routine, detection past the first 64 KB, and the warning with its link.)
+
+Not planned: decoding with several encodings during the audit, which would slow every audit, and changing the encoding
+without the user choosing it.
+
+Repos: dpuse-shared (result type, new previewer action), dpuse-tool-file-previewer (routine, detection, action), both
+CSV parser tools (counting during the audit), dpuse-engine and the file connectors (passing the action and result
+through), dpuse-app (Check menu in Compare Encodings, warning and link in the Encoding select and status).
+
+Done when: a file that is ASCII for its first 64 KB and Windows-1252 later is caught by both checks, the counts match
+between them, an audit with the right encoding costs no measurable extra time, and lint and tests pass in every repo.
+
+### J ─ Other outstanding work
+
+Gathered on 2026-12-01 from the sessions of 14 November to 1 December and an older dpuse-app list, each checked against
+the code that day. Items marked "Needs the user's OK" were proposed and not yet agreed.
+
+dpuse-app:
+
+1. Connections: Delete Connection and Hide in the connection detail confirm, then do nothing (TODOs in
+   `selectConnection/SelectConnectionList.vue`). (Not done.)
+2. Accessibility: the connection card's Open action has no row name, and `ConfigCard.vue` falls back to hard-coded
+   English 'Delete', 'Open' and 'Information'. (Not done.)
+3. `SelectItemPanel.vue` declares `infoString` and shows it, but never sets it. (Not done. Needs the user's OK.)
+4. The data view card's "Filter by {category}" pill does nothing (`DataViewList.handleFilterByCategory`). (Set aside by
+   the user.)
+5. iPhone: the status bar text sits beside the home indicator rather than in its own row. (Deferred.)
+6. Column search opens shifted when the preview toolbar is scrolled sideways (`ColumnSearch.vue`). (Needs the user's
+   OK.)
+7. `SelectItemPanel` has no component test. (Not done.)
+8. No notice when a data view's item is deleted or renamed: `itemChange.ts` returns 'unknown', and reuses a check for
+   60 s. (Not done.)
+9. No custom-character value delimiter, and no record separator as a record delimiter. (Needs the user's OK.)
+10. The Auto store always uses the fixed default. Choosing by file size, and steering large files away from Dexie, is
+    not built. (Needs the user's OK.)
+11. JSON structure tree: no 'Read to end', 'Show more' paging rather than virtual scrolling, and not used for JSON in
+    table cells. (Not done.)
+12. Contextualise Data has no task steps. The user names them first. (Needs the user's decision.)
+13. Share data view summaries as PDF. (Needs the user's OK.)
+14. `setup/context/ContextModelPanel.vue` edits labels and descriptions without `useUnsavedWork`. (Not done.)
+15. Sweeps: 10 qualified banners (`Table.vue`, `TransformDataPanel.vue`, the micromark parser tool), and about 25
+    `active…`, `picked…` and `choice…` names in 16 files. (Not done.)
+
+dpuse-shared and dpuse-engine:
+
+1. `getInfo` returns untyped data. A common shape depends on what the Details tab should show. (Needs the user's
+   decision.)
+2. `describeConnection` is in the connector interface, but the engine and no connector implement it. (Needs the user's
+   OK.)
+3. Pass each date column's audited format to the load, rather than inferring again in `conversion.ts`. (Needs the
+   user's OK.)
+4. Remove the column and packed-block chunk layouts, which added little speed (TODO in `storeRecords.ts`). (Needs the
+   user's OK.)
+
+Connectors:
+
+1. Dexie: a column empty in a table's first 100 records is typed 'unknown' and loses all its later values. (Confirmed
+   bug. Not done.)
+2. Dexie: filter, sort and group read the whole table into memory. Query a piece at a time after measuring memory.
+   (Needs the user's OK.)
+3. Dropbox, Google Drive and OneDrive list no actions, so their structure actions are not started. (Needs the user's
+   OK.)
+
+dpuse-api, dpuse-development and the other repos:
+
+1. The `/configs` write routes in dpuse-api have no auth guard (TODO in `src/index.ts`). (Not done.)
+2. This file and `WORK_IN_PROGRESS_DATA_VIEWS.md` are tracked in a public repo. (Needs the user's OK.)
+3. Lint doesn't fail on warnings: no `--max-warnings 0`, and four rules are 'warn' (`lintCode.ts`). (Needs the user's
+   decision.)
+4. Two comment labels in `documentQualitySecurity.ts` use an em dash instead of '─'. (Not done.)
+5. End-to-end tests are switched off in dpuse-app's CI (TODO in `ci.yml`). (Needs the user's OK.)
+6. The github profile repo is public, so the config check reports its ci, codeql and publish workflows as missing.
+   Skip them for type 'github'. (Needs the user's OK.)
+7. `unicorn/prefer-options-parameter` disable comments in dpuse-api (`anthropic.ts`, `openAI.ts`) give no reason. (Not
+   done.)
+8. Try Oxlint in dpuse-shared, and move `extractOperationsFromSource` to oxc-parser. (Needs the user's OK.)
+9. Run a one-off `stableTypeOrdering` type check in dpuse-shared and dpuse-app. (Needs the user's OK.)
+10. Vapor: migrate dpuse-app and build the vue-project demo once Vue 3.6 is stable (3.5.46 is the latest). (Waiting.)
+11. Regenerate the dpuse-resources README, which still has the "three core activities" text and "TypeScript 6.0.3 or
+    later". (Not done.)
 
 ## Phase 5 ─ Keep local data
 
@@ -357,18 +483,15 @@ Repos: `dpuse-api`, then `dpuse-app`.
 3. In `dpuse-app`: for a signed-in user, start a `createWsSynchronizer` on the workspace store after the session
    check. Stop it on sign-out or account change. Guests stay local only.
 4. When the connection drops, keep working locally. The synchroniser catches up when it reconnects.
-5. Before syncing, check the size of a saved data view config. It holds the whole sample (`sampleConfig`): the text,
-   up to 64 KB of the item, and the records parsed from it. Each value is saved as an object with a quoted flag, so short
-   values take about 10–18 times their size in JSON. Each config is one cell, and a Durable Object row is limited to
-   2 MB. Measure a large sample, and if it is too big, make the record format inside 'SampleConfig' more compact rather
-   than adding a second type. (Not done.)
+5. Before syncing, check the size of a saved data view config. Its sample (`sampleConfig`) holds up to 64 KB of text,
+   and records only for an item with no text, as plain values. Each config is one cell, and a Durable Object row is
+   limited to 2 MB. Measure a large config before syncing. (Not done.)
 
 Done when: two browsers signed in to the same account see each other's saves; a signed-out user's work never leaves
 the browser; a token for another account is refused; lint and tests pass in both repos.
 
 ## Later (not in this plan)
 
-- A 'Use here' handoff between tabs for the store (decision 8).
 - Rust parser sends Arrow IPC batches straight to DuckDB, in place of JS values. This keeps decision 12, because Rust
   only formats the batches.
 - Transform, and a transformed result used as the source of another data view.
