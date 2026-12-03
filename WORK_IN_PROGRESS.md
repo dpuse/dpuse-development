@@ -110,94 +110,19 @@ How it works, as of 2026-12-01:
 - Both CSV parser tools implement `parseStream` and `parsePreview`: `dpuse-tool-rust-csv-core-parser` (the default, set
   by `DEFAULT_PARSER_TOOL_IDS` in dpuse-shared) and `dpuse-tool-adaltas-csv-parser` (`csv-parse`). The user picks one in
   the item preview, and the audit and the load use the same one. An item previewed before Rust became the default keeps
-  the parser saved with its preview. Both read the stream in 1 MB slices (see item A under Done). The Rust tool finds
-  malformed quotes itself, because `csv-core` never reports a parse error. Both leave out a record they cannot read and
-  report it as an issue, in a preview and in a full read.
-
-Released, as of 2026-12-01: dpuse-shared 1.0.260, dpuse-development 1.1.105 (1.1.106 committed but not on npm),
-dpuse-engine 1.0.302, dpuse-app 1.0.342, Adaltas CSV parser 1.0.137, Rust CSV parser 1.0.127, JSON parser
-(`dpuse-tool-streamparser-json-parser`, alpha) 1.0.9, SQLite connector 1.0.134, DuckDB connector 1.0.155, file store
-emulator connector 1.0.388, application emulator connector 1.0.179, dexie connector 1.0.135, dbnomics connector 1.0.126.
-The engine, the app and the connectors are private, so their versions come from their release commits, not npm.
-
-## Done
-
-- **Phase 1 ─ The audit stops storing records.**
-- **Phase 2 ─ Workspace store on TinyBase, local only.**
-- **Phase 3 ─ Store connectors.** Store actions in dpuse-shared. SQLite and DuckDB connectors on OPFS, with the Web Lock
-  and tested cross-origin under the app's CSP in Chromium, Firefox and WebKit. Measured on OPFS at 1M rows: SQLite loads
-  in 1.9–3.0 s and groups in 0.9–1.4 s, DuckDB loads in 0.9–1.5 s and groups in about 15 ms.
-- **Phase 4 ─ Load on demand and investigate.** The engine's load operation, and the investigate panel with paging. The
-  user has tested it in the released app, and it works.
-- **A ─ Large audits crashed on iOS.** Fixed and tested by the user: a 168 MB, 375,000-record CSV audits in 59 s on an
-  iPhone 13 and 35 s in desktop Chrome on an M4.
-    - Cause: WebKit hands over a file stream in pieces of about 18 MB, against about 2 MB in Chromium. Parsing a piece
-      that large at once took the tab past 5 GB. Reading the stream alone stays at 0.15 GB.
-    - Fix: both parsers read each piece in 1 MB slices (`MAX_SLICE_BYTE_COUNT`). The Adaltas parser also waits for
-      'drain'.
-    - Peak memory in WebKit on a Mac (Playwright), before and after: csv-parse reading only 5.7–7.4 GB → 0.58 GB;
-      csv-parse audit 5.6–7.5 GB → 0.93 GB; Rust reading only 1.3 GB → 0.51 GB; Rust audit 3.9–7.3 GB → 1.95 GB
-      (0.86 GB on the iPhone 13 itself, see A2). WebKit runs vary by up to 3 GB from one run to the next, so repeat a
-      run before trusting it. Chromium stays under 0.6 GB throughout. On iPhone, Safari's page process has a soft limit
-      of about 1.5 GB.
-    - Tested and ruled out: the per-value objects (`cast` in csv-parse made no difference) and GC lag (yielding between
-      chunks made no difference).
-    - To reproduce: generate the CSV with Python (14 columns, a long quoted notes column), bundle a worker that runs the
-      tool's `parseStream` with the engine's `constructColumnAuditor`, and sample the `ps` RSS of Playwright's WebKit
-      `WebContent` process every 250 ms.
-- **B ─ Store queue limit.** Replaced in dpuse-engine 1.0.272 by `constructStoreRecordChunks`, which the store pulls
-  from, so the source never reads ahead of the store.
-- **C ─ Deleting a data view leaves its stored table.** Delete now adds the data view's tables to the unwanted list, and
-  they are dropped the next time the store opens.
-- **G2 ─ File changed below its header.** `_components/itemChange.ts` compares the item's `lastModifiedAt`, and
-  `ItemChangedNotice` warns on File and Explore. It warns rather than blocking the load. (dpuse-app 1.0.294.)
-- **G3 ─ Counts of values that did not fit.** Saved with each load and shown on every visit (see How it works).
-- **E ─ Store connectors in the connection list.** They stay listed, and a store can now be opened as a source
-  (`isStoreConnection` in `src/services/storeUse.ts`, dpuse-app 1.0.288).
-- **Audit speed in JavaScript (A2 item 8).** About 20 engine commits made per-value work leaner, added fast paths for
-  common number shapes and counted values that read one way once. The WDI audit (397,000 records) fell from 14.3 s to
-  about 6.4 s under Vitest. Estimated distinct counts and coded-column detection followed, and the column detail shows
-  'about N' and the coded fact. (dpuse-engine 1.0.286 to 1.0.302, dpuse-app d6e97d69.)
+  the parser saved with its preview. Both read the stream in 1 MB slices (`MAX_SLICE_BYTE_COUNT`), because WebKit
+  hands over pieces of about 18 MB, and parsing one at once took an iPhone tab past its memory limit. The Rust tool
+  finds malformed quotes itself, because `csv-core` never reports a parse error. Both leave out a record they cannot
+  read and report it as an issue, in a preview and in a full read.
 
 ## Open items
 
 ### A2 ─ Audit performance
 
-- Date and time inference took about 85% of the audit's time: every value of 8 characters or more was split again for
-  each format. `temporalInference.ts` now splits each value once and skips values with no digit. Same results on
-  308,700 distinct values. The audit fell from about 62 s to 14 s in WebKit and from 34 s to 13 s in Chromium, at the
-  same peak memory (0.89–0.99 GB in four of five WebKit runs, 1.97 GB in one). (Done, released in dpuse-engine
-  1.0.225.)
-- Audit times measured by the user on the 168 MB, 375,000-record CSV, from the file store emulator connector:
-
-    | Device             | csv-parse, before the date and time change | csv-parse, after | Rust, after  |
-    | ------------------ | ------------------------------------------ | ---------------- | ------------ |
-    | Desktop Chrome, M4 | 35 s                                       | 22 s             | 15.7 s       |
-    | iPhone 13          | 59 s                                       | 37 s             | 26.1 s       |
-    | iPhone 15          | 59 s                                       | not measured     | not measured |
-
-- The same audit with the released inference rework, measured by the user with the default parser (Rust): desktop
-  Chrome 11.2 s with 0.1 s waiting for data, iPhone 13 17.5 s with 0.8 s waiting for data.
-- The investigate load of the same file, measured by the user with the app's load time: SQLite 17.7 s and DuckDB 13.6 s
-  in desktop Chrome, SQLite 28.3 s and DuckDB 21.2 s in iPhone Safari.
-- The audit summary now shows 'Waiting for data': the part of the duration the parser sat idle waiting for the next
-  piece of the file (`sourceWaitDuration`, from `auditObjectContentWithParser`). Measured 0.1 s on desktop with either
-  parser, 0 s on the iPhone 13 with csv-parse and 0.8 s with Rust. The download is always ahead of the parser, so
-  the time is processing, not network. The wait for the server's first response falls before the audit's clock starts
-  and is not counted.
-- Peak memory on the iPhone 13 during the audit, recorded with Safari's Web Inspector (Timelines, Memory track):
-  csv-parse 1.04 GB, Rust 0.86 GB. Both are under Safari's soft limit of about 1.5 GB. Memory returns to under 0.4 GB
-  once the audit ends. Recording slows the phone, so the audit took about 55 s (csv-parse) and 45 s (Rust) while
-  recorded.
-- The WebKit benchmark on a Mac is a fair guide for csv-parse (0.93 GB) but not for Rust, where it gave 1.95 GB. Check
-  memory on the phone before acting on a benchmark figure.
 - Parsing alone, without the audit, takes about 0.7 s with Rust and 5.7 s with csv-parse in WebKit. Most of the
   audit's time is type inference in JavaScript, not parsing.
-- The quoted flag (`valueWasQuoted`) cost nothing measurable: removing csv-parse's `cast` changed neither memory nor
-  time. Building one `{ value, valueWasQuoted }` object per value costs about 0.4 GB of the Rust parser's 1.3 GB peak
-  (before slicing) and little time.
 
-Inference rework (all released, in the versions listed above):
+How inference works:
 
 - `classifyValue` (`src/dataTypes/inference/classification.ts`) says what a value is, for counting. The preview and the
   audit count through `src/dataTypes/columnTally.ts`. `convertValue` (`src/dataTypes/conversion.ts`) reads a value as
@@ -209,12 +134,11 @@ Inference rework (all released, in the versions listed above):
 - Columns record `formats` (a count per format, for dates, numbers and booleans), `dateOrderId`, `decimalSeparatorId`
   and `formatIssueIds`. A column's unambiguous values settle how its ambiguous ones (`03/04/2024`, `1,234`) are read.
   With no proof the browser's locale decides, and the column's Formats tab says why the column is unclear.
-- Audits saved before this have no `formats` and may have 'unknown' columns, so audit them again before loading.
-- `inferenceRecords` is no longer saved with a preview. The preview table shows `parsedRecords`.
 - A blank value in a text column now loads as null rather than an empty string.
 - A date, date-time or time with no time zone is taken as UTC, so the same text stores the same value in every browser,
   and investigate shows every date in UTC. A value with a time zone is therefore shown converted to UTC.
-  `LOAD_FORMAT_VERSION` in `_dataViewStore.ts` is raised when stored values change meaning, so existing loads run again.
+  `LOAD_FORMAT_VERSION` in `dpuse-app/src/state/dataViewLoads.ts` is raised when stored values change meaning, so
+  existing loads run again.
 - Stored forms, chosen by measuring 375,000 values. SQLite has no date type, and its docs leave the choice to the
   application: a date is a whole number of days since 1970 (3.60 MB against 6.46 MB as text), a date and time is
   milliseconds since 1970 (5.02 MB against 9.72 MB), and a time is milliseconds since midnight (4.28 MB against 7.20 MB
@@ -224,57 +148,35 @@ Inference rework (all released, in the versions listed above):
   them must convert first.
 - The engine and the app run their unit tests in one fixed time zone, set in `vitest.config.ts`. It is not UTC, so code
   wrongly using local time fails on every machine.
-- Audit of the 166 MB CSV in WebKit: about 8 s with csv-parse (was about 14 s) and 3 s with Rust. Peak 0.87 GB with
-  csv-parse (1.56 GB in one of three runs) and 1.2 GB with Rust. Chromium with Rust: 3.3 s, 0.23 GB.
 
 Rejected: doing the audit and the load in one pass. It only helps while type inference is in JavaScript, and it
 conflicts with moving inference to Rust, where reading the file a second time costs little.
 
 Outstanding, in the suggested order:
 
-1. Test the released app. The date and time storage has only been tested in Node, against real SQLite and DuckDB, not in
-   a browser on OPFS. Re-audit a data view, load it into SQLite, then set `INVESTIGATE_STORE_CONNECTOR_ID` to DuckDB and
-   load it there. Check that dates, times and date-times show correctly on desktop and on the iPhone. (Done.)
-2. Measure the audit and the investigate load on the iPhone with the released code. The audit took 17.5 s on the
-   iPhone 13. The load took 28.3 s with SQLite and 21.2 s with DuckDB. Use Safari's Web Inspector for memory: the pencil
-   beside 'Enabled Timelines', tick Memory, untick Screenshots, and untick 'Stop recording once page loads'.
-   (Done.)
-3. Report parse issues from the Rust parser, such as a quote left open. Rust is now the default, and `csv-core` reports
-   none itself, so the preview gives no warnings for a malformed file. The Rust reader would have to detect them. This
-   is the most important code item. (Done 2026-12-02. The Rust reader finds a quote inside a value, text after a closing
-   quote and a quote never closed, in a preview and in a full read. Every parser now skips a record it cannot read in a
-   full read and reports it, so an audit lists the issues and a load reports them as errors.)
-4. Read dates with a numeric time zone. `2023-12-31 10:11:12 +05:30` stays text, because the delimiters split the
+1. Read dates with a numeric time zone. `2023-12-31 10:11:12 +05:30` stays text, because the delimiters split the
    offset, so such a column doesn't sort as dates. `Z` and `UTC` are read. Once fixed, those values show converted to
    UTC, because the store keeps no offset. (Not done, decision pending.)
-5. Read times with milliseconds and no zone. `10:11:12.123` and `10:11:12.123Z` stay text, because `ss` is split on ':'
+2. Read times with milliseconds and no zone. `10:11:12.123` and `10:11:12.123Z` stay text, because `ss` is split on ':'
    only. Both are recorded as today's behaviour in `inferenceCases.json`, so a fix changes those two cases. (Not done.)
-6. Fix the time zone in the test runs of the store connectors, as the engine and the app do in `vitest.config.ts`. They
-   pass today in UTC, New York, Tokyo and Auckland, but only by hand. (Done: all three set `Europe/Madrid` in
-   `vitest.config.ts`.)
-7. One-time port of `classifyValue` and `convertValue` to Rust, so the audit returns only the column summary and no
+3. One-time port of `classifyValue` and `convertValue` to Rust, so the audit returns only the column summary and no
    value crosses into JavaScript. Most of the audit's time is inference, so this is what would make Rust much faster.
    Later changes then go into both. Both must pass `inferenceCases.json`. Changes decision 12. (Needs the user's OK.)
-8. Profile the audit again for the next hotspot before the port, so the port is of the simplest code. (Done in effect:
-   see Audit speed in JavaScript under Done. Profile again before any port.)
-9. Send Arrow batches from Rust to DuckDB for the load (already under Later). One block of bytes per batch, with no
-   per-value JavaScript. Helps DuckDB only, because SQLite binds values one at a time. Needs item 7. Columnar and
+4. Send Arrow batches from Rust to DuckDB for the load (already under Later). One block of bytes per batch, with no
+   per-value JavaScript. Helps DuckDB only, because SQLite binds values one at a time. Needs item 3. Columnar and
    packed-block load paths were tried in JavaScript and added little speed. (Not done.)
-10. Keep the downloaded file in OPFS during the audit, so the load reads it locally. Low value while 'Waiting for data'
-    is under 1.5 s, but useful for slow connections or connectors with rate limits. (Not done.)
-11. Other formats. A parser tool declares its formats in `dataFormatIds`, and the format list already holds JSON, JSON
-    Lines, Parquet and Excel. Parquet could read through DuckDB. This widens what users can open more than another CSV
-    parser would. Papa Parse and uDSV were looked at and rejected: they add nothing the two parsers don't have. DuckDB's
-    own CSV reader is the one option worth revisiting. JSON and JSON Lines now have a parser,
-    `dpuse-tool-streamparser-json-parser` (alpha). Parquet and Excel have none. (Partly done. Needs the user's
-    decision.)
-12. Review the pinned DuckDB and Arrow versions at each DuckDB release, for security fixes and a supported production
-    release. Neither is offered by 'npm run check' any more. See the TODO at the top of the connector's `src/index.ts`.
-    As of 2026-12-01 DuckDB's npm `next` is 1.33.1-dev124.0 and `latest` still 1.33.1-dev57.0. apache-arrow is at
-    21.2.0, but DuckDB still depends on 17. (Ongoing.)
-13. `eslint-plugin-n` 18.5.0 flags the browser's `Worker` as an experimental Node feature, which is a false alarm. Any
-    other repo using `Worker` gets the same lint error when it updates, and needs the same disable comment with a
-    reason. (Done.)
+5. Keep the downloaded file in OPFS during the audit, so the load reads it locally. Low value while 'Waiting for data'
+   is under 1.5 s, but useful for slow connections or connectors with rate limits. (Not done.)
+6. Other formats. A parser tool declares its formats in `dataFormatIds`, and the format list already holds JSON, JSON
+   Lines, Parquet and Excel. Parquet could read through DuckDB. This widens what users can open more than another CSV
+   parser would. Papa Parse and uDSV were looked at and rejected: they add nothing the two parsers don't have. DuckDB's
+   own CSV reader is the one option worth revisiting. JSON and JSON Lines now have a parser,
+   `dpuse-tool-streamparser-json-parser` (alpha). Parquet and Excel have none. (Partly done. Needs the user's
+   decision.)
+7. Review the pinned DuckDB and Arrow versions at each DuckDB release, for security fixes and a supported production
+   release. Neither is offered by 'npm run check' any more. See the TODO at the top of the connector's `src/index.ts`.
+   As of 2026-12-03 DuckDB's npm `next` is 1.33.1-dev127.0 and `latest` still 1.33.1-dev57.0. apache-arrow is at
+   21.2.0, but DuckDB still depends on 17. (Ongoing.)
 
 ### D ─ Sort, filter and group in investigate
 
@@ -292,8 +194,6 @@ the default when none is chosen. Still to do: a confirmation before the larger D
 1. Test on a real iPhone, on DuckDB, and with an older audited data view, a chosen type surviving a return to File, and
    the Columns detail. Save, Discard, leaving and reloading were driven in Chromium on SQLite at phone and desktop size,
    and in WebKit at phone size, where the test browser has no OPFS, so records were not checked there. (Not done.)
-2. Check the file's date before a load. (Done, see Done.)
-3. Keep the per-column counts of values that did not fit. (Done, see Done.)
 
 ### H ─ Store connector evaluation
 
@@ -307,7 +207,7 @@ and third-party pages, and are unverified.
 | DuckDB Wasm            | Released, 1.0.155                     | 8.4 MB `.wasm`          | 180–390 MB      | Smallest           | One (Web Lock, decision 8) | Most. Groups 1M rows in about 15 ms. A date takes 1.01 MB. |
 | PGlite (Postgres Wasm) | Planned, disabled in the Store select | About 3 MB+, unverified | Not measured    | Not measured       | Multi-tab worker, built in | Postgres SQL and extensions. Safari has IndexedDB only.    |
 
-Stored sizes are for the same 375,000 values (see A2, stored forms).
+Stored sizes are for the same 375,000 values (see Stored forms under A2).
 
 Not store connectors:
 
@@ -351,7 +251,7 @@ Sources: [PGlite multi-tab worker](https://pglite.dev/docs/multi-tab-worker),
 
 ### I ─ Encoding checks past the first 64 KB
 
-Agreed 2026-12-01, step 3 changed 2026-12-02. (Part done.)
+Agreed 2026-12-01. Counting the '�' characters during an audit and a load is done (2026-12-02). (Not done.)
 
 The encoding is detected from the first 64 KB only (`detectTextEncoding` in
 `tools/dpuse-tool-file-previewer/src/encoding.ts`). A file that is all ASCII there gets UTF-8 assumed, so a
@@ -368,13 +268,10 @@ never detect or suggest another one, and only report the characters they could n
    action beside `previewFile` that only decodes: no parsing and no type inference, so it is far quicker than an
    audit. It shows each candidate's count and first bad place, with a link to it, and any newly detected candidate.
    The user picks the encoding, then audits once. (Not done.)
-3. Count during the audit and the load. The parser tools count the '�' characters in all an audit or a load reads,
-   with the encoding chosen, and the data view summary shows the counts under Auditing and Loading. (Done 2026-12-02.)
+   Not planned: detecting or suggesting another encoding during an audit or a load, decoding with several encodings
+   during either, and changing the encoding without the user choosing it.
 
-Not planned: detecting or suggesting another encoding during an audit or a load, decoding with several encodings
-during either, and changing the encoding without the user choosing it.
-
-Repos for steps 1 and 2: dpuse-shared (result type, new previewer action), dpuse-tool-file-previewer (routine,
+Repos: dpuse-shared (result type, new previewer action), dpuse-tool-file-previewer (routine,
 detection, action), dpuse-engine and the file connectors (passing the action and result through), dpuse-app (Check
 menu in Compare Encodings).
 
@@ -446,7 +343,7 @@ dpuse-api, dpuse-development and the other repos:
    done.)
 8. Try Oxlint in dpuse-shared, and move `extractOperationsFromSource` to oxc-parser. (Needs the user's OK.)
 9. Run a one-off `stableTypeOrdering` type check in dpuse-shared and dpuse-app. (Needs the user's OK.)
-10. Vapor: migrate dpuse-app and build the vue-project demo once Vue 3.6 is stable (3.5.46 is the latest). (Waiting.)
+10. Vapor: migrate dpuse-app and build the vue-project demo once Vue 3.6 is stable (3.5.47 is the latest, 3.6 is in beta). (Waiting.)
 11. Regenerate the dpuse-resources README, which still has the "three core activities" text and "TypeScript 6.0.3 or
     later". (Not done.)
 
