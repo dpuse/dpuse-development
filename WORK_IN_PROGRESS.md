@@ -351,40 +351,35 @@ Sources: [PGlite multi-tab worker](https://pglite.dev/docs/multi-tab-worker),
 
 ### I ─ Encoding checks past the first 64 KB
 
-Agreed 2026-12-01. (Not done.)
+Agreed 2026-12-01, step 3 changed 2026-12-02. (Part done.)
 
 The encoding is detected from the first 64 KB only (`detectTextEncoding` in
 `tools/dpuse-tool-file-previewer/src/encoding.ts`). A file that is all ASCII there gets UTF-8 assumed, so a
-Windows-1252 'é' later in the file becomes '�' and nothing says so. Two checks fix this, built on one shared routine.
+Windows-1252 'é' later in the file becomes '�'. An audit and a load read with the encoding they were given. They
+never detect or suggest another one, and only report the characters they could not read.
 
 1. Shared routine, in `dpuse-tool-file-previewer`. It decodes bytes in chunks with one or more encodings and, for each,
    counts the '�' characters and records where the first one is, as a byte offset and a record. It also feeds
    non-ASCII bytes to jschardet's incremental `UniversalDetector`, so a better candidate can appear late in the file.
-   dpuse-shared gets one result type for both checks: the bytes checked, each encoding's count and first bad place, and
-   the detected candidates.
+   dpuse-shared gets one result type for the check: the bytes checked, each encoding's count and first bad place, and
+   the detected candidates. (Not done.)
 2. Check before auditing, when the user asks. A Check menu in the Compare Encodings dialog, with the Audit menu's
    sizes (64 KB, 1 MB, 10 MB, 100 MB, All) and sizes at or past the item's size dimmed. It runs a new file previewer
    action beside `previewFile` that only decodes: no parsing and no type inference, so it is far quicker than an
    audit. It shows each candidate's count and first bad place, with a link to it, and any newly detected candidate.
-   The user picks the encoding, then audits once.
-3. Check during the audit, as the safety net. Both CSV parser tools already decode in chunks while auditing. They pass
-   the chunks through the shared routine for the chosen encoding only. Detection carries on only when the first 64 KB
-   gave no evidence or was unsure. The Encoding select and the audit status then warn, for example "Audit found 37
-   characters UTF-8 can't read. Windows-1252 fits better", with a link that opens Compare Encodings at the first bad
-   record. The values audited were read with the wrong characters, so the user changes the encoding and audits again.
-   That second pass happens only when the encoding was wrong. (Part done 2026-12-02: both CSV parser tools count the
-   '�' characters in all an audit or a load reads, and the data view summary shows the counts. Not done: the shared
-   routine, detection past the first 64 KB, and the warning with its link.)
+   The user picks the encoding, then audits once. (Not done.)
+3. Count during the audit and the load. The parser tools count the '�' characters in all an audit or a load reads,
+   with the encoding chosen, and the data view summary shows the counts under Auditing and Loading. (Done 2026-12-02.)
 
-Not planned: decoding with several encodings during the audit, which would slow every audit, and changing the encoding
-without the user choosing it.
+Not planned: detecting or suggesting another encoding during an audit or a load, decoding with several encodings
+during either, and changing the encoding without the user choosing it.
 
-Repos: dpuse-shared (result type, new previewer action), dpuse-tool-file-previewer (routine, detection, action), both
-CSV parser tools (counting during the audit), dpuse-engine and the file connectors (passing the action and result
-through), dpuse-app (Check menu in Compare Encodings, warning and link in the Encoding select and status).
+Repos for steps 1 and 2: dpuse-shared (result type, new previewer action), dpuse-tool-file-previewer (routine,
+detection, action), dpuse-engine and the file connectors (passing the action and result through), dpuse-app (Check
+menu in Compare Encodings).
 
-Done when: a file that is ASCII for its first 64 KB and Windows-1252 later is caught by both checks, the counts match
-between them, an audit with the right encoding costs no measurable extra time, and lint and tests pass in every repo.
+Done when: a file that is ASCII for its first 64 KB and Windows-1252 later is caught by the check, its count for the
+chosen encoding matches the audit's, and lint and tests pass in every repo.
 
 ### J ─ Other outstanding work
 
