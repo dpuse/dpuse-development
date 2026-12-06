@@ -347,6 +347,30 @@ dpuse-api, dpuse-development and the other repos:
 11. Regenerate the dpuse-resources README, which still has the "three core activities" text and "TypeScript 6.0.3 or
     later". (Not done.)
 
+### K ─ Advanced read options
+
+Agreed 2026-12-04. (Not done.)
+
+The preview toolbar in `SelectItemPanel.vue` is filling up. Settings that Auto almost always gets right move into one
+Advanced control on the toolbar, rather than each taking a slot of its own.
+
+1. An Advanced button after Headers, shown only for delimited text, as the value delimiter is. It opens a popover
+   panel, not a dialog, so each change re-runs the preview at once, like the other read choices. (Not done.)
+2. Move the parser select into it. (Not done.)
+3. Add a record delimiter choice: Auto, LF, CR and CRLF (`RecordDelimiterId`). The detected value already shows in the
+   data view's details (`DataViewDocument.vue`). (Not done.)
+4. Add relaxed quotes, the TODO on `relax_quotes` in `tools/dpuse-tool-adaltas-csv-parser/src/index.ts`. The preview
+   and the connectors' full reads take the same choice. (Not done.)
+5. When the read choices fold into their popover, the Advanced button folds with them as the last row, so there's
+   never a popover inside a popover. (Not done.)
+6. A dot on the button when any advanced setting isn't on Auto, so a hidden choice never changes the preview without
+   a visible cause. (Not done.)
+
+J dpuse-app item 9 (record separator as a record delimiter, custom value delimiter) would also go here, if agreed.
+
+Repos: dpuse-shared (record delimiter and relaxed quotes in the reading choice config and parse options), the two CSV
+parser tools, dpuse-app (button, popover, folding).
+
 ## Phase 5 ─ Keep local data
 
 Repo: `dpuse-app`.
