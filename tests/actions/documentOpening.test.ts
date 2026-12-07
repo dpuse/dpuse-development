@@ -33,7 +33,7 @@ describe('documentOpening', () => {
         const readme = await project.readFile('README.md');
         expect(readme).toContain('[![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](./LICENSE)');
         expect(readme).toContain('## About DPUse\n\nDPUse (Data Positioning & Use) is');
-        expect(readme).toContain('**Sourcing** uses Connectors to link to');
+        expect(readme).toContain('Read more in [About DPUse](https://www.dpuse.app/guide/getting-started/what-is-dpuse).');
         expect(readme).toContain('## Introduction\n\nFirst paragraph.\n\nSecond paragraph.');
     });
 

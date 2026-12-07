@@ -21,7 +21,7 @@
 
 | Metric | Value |
 |:-------|------:|
-| Total LOC | 4258 |
+| Total LOC | 4251 |
 | Avg Cyclomatic | 3.0 |
 | P90 Cyclomatic | 7 |
 | Cyclomatic units | Functions: 352, module scopes: 0, templates: 0 |
@@ -42,7 +42,7 @@
 | `src/actions/documentBundleSizes.ts` | 87.9 | 1 | 1 | 0% | 0.31 | 13.0 |
 | `src/utilities/rustCrates.ts` | 90.0 | 1 | 1 | 0% | 0.24 | 13.0 |
 | `src/utilities/apiReference.ts` | 83.1 | 1 | 1 | 0% | 0.47 | 12.0 |
-| `src/actions/documentOpening.ts` | 91.5 | 1 | 1 | 0% | 0.19 | 12.0 |
+| `src/actions/documentOpening.ts` | 91.2 | 1 | 1 | 0% | 0.20 | 12.0 |
 | `src/actions/documentUsage.ts` | 90.9 | 1 | 1 | 0% | 0.21 | 10.0 |
 | `src/actions/auditDependencies.ts` | 90.6 | 2 | 1 | 0% | 0.22 | 9.0 |
 | `src/vite.ts` | 91.3 | 1 | 0 | 0% | 0.29 | 8.3 |
@@ -75,8 +75,8 @@
 | `src/utilities/index.ts` | 48.9 | 46 | 748 | 0.23 | 23 | stable |
 | `src/actions/checkConfigFiles.ts` | 45.4 | 53 | 586 | 0.22 | 1 | cooling |
 | `src/actions/documentUsage.ts` | 32.0 | 25 | 424 | 0.21 | 1 | accelerating |
-| `src/actions/documentOpening.ts` | 27.9 | 27 | 455 | 0.19 | 1 | accelerating |
-| `src/actions/documentQualitySecurity.ts` | 19.3 | 15 | 809 | 0.19 | 1 | cooling |
+| `src/actions/documentOpening.ts` | 29.4 | 27 | 455 | 0.20 | 1 | accelerating |
+| `src/actions/documentQualitySecurity.ts` | 20.9 | 16 | 873 | 0.19 | 1 | stable |
 | `src/actions/checkDependencies.ts` | 18.4 | 20 | 256 | 0.20 | 1 | stable |
 | `src/actions/auditDependencies.ts` | 14.7 | 13 | 255 | 0.22 | 2 | accelerating |
 | `src/utilities/cloudflare.ts` | 13.9 | 15 | 324 | 0.17 | 1 | accelerating |
@@ -84,10 +84,10 @@
 | `src/vite.ts` | 8.8 | 4 | 219 | 0.29 | 1 | accelerating |
 | `src/utilities/rustCrates.ts` | 8.7 | 5 | 232 | 0.24 | 1 | stable |
 | `src/utilities/apiReference.ts` | 7.9 | 3 | 404 | 0.47 | 1 | cooling |
+| `src/actions/documentContributingLicense.ts` | 7.7 | 6 | 139 | 0.17 | 1 | accelerating |
 | `src/actions/formatCode.ts` | 7.0 | 9 | 44 | 0.16 | 1 | stable |
 | `src/actions/documentApiReference.ts` | 5.7 | 13 | 772 | 0.08 | 1 | cooling |
 | `src/actions/documentProject.ts` | 4.9 | 7 | 96 | 0.11 | 1 | cooling |
-| `src/actions/documentContributingLicense.ts` | 4.8 | 4 | 127 | 0.17 | 1 | stable |
 | `src/actions/syncProjectWithGitHub.ts` | 4.7 | 5 | 88 | 0.13 | 1 | stable |
 | `src/actions/lintCode.ts` | 3.9 | 7 | 49 | 0.13 | 1 | stable |
 | `src/actions/documentActions.ts` | 2.5 | 10 | 102 | 0.06 | 1 | stable |
@@ -97,7 +97,7 @@
 
 *2 files excluded (< 3 commits)*
 
-### Hidden Change Coupling (10 pairs, since 12 months)
+### Hidden Change Coupling (11 pairs, since 12 months)
 
 | File A | File B | Degree | Shared | Commits A | Commits B | Strong |
 |:-------|:-------|:-------|:-------|:----------|:----------|:-------|
@@ -105,12 +105,13 @@
 | `src/actions/auditDependencies.ts` | `src/actions/formatCode.ts` | 55% | 6 | 13 | 9 | **strong** |
 | `src/actions/auditDependencies.ts` | `src/actions/lintCode.ts` | 50% | 5 | 13 | 7 | **strong** |
 | `src/actions/checkDependencies.ts` | `src/actions/formatCode.ts` | 48% | 7 | 20 | 9 |  |
+| `src/actions/documentContributingLicense.ts` | `src/actions/documentQualitySecurity.ts` | 45% | 5 | 6 | 16 |  |
 | `src/actions/checkDependencies.ts` | `src/actions/lintCode.ts` | 44% | 6 | 20 | 7 |  |
 | `src/actions/documentOpening.ts` | `src/actions/documentUsage.ts` | 38% | 10 | 27 | 25 |  |
 | `src/actions/documentDependencies.ts` | `src/actions/formatCode.ts` | 36% | 8 | 35 | 9 |  |
-| `src/actions/documentQualitySecurity.ts` | `src/actions/documentUsage.ts` | 35% | 7 | 15 | 25 |  |
+| `src/actions/documentQualitySecurity.ts` | `src/actions/documentUsage.ts` | 34% | 7 | 16 | 25 |  |
 | `src/actions/auditDependencies.ts` | `src/actions/documentDependencies.ts` | 33% | 8 | 13 | 35 |  |
-| `src/actions/documentOpening.ts` | `src/actions/documentQualitySecurity.ts` | 33% | 7 | 27 | 15 |  |
+| `src/actions/documentOpening.ts` | `src/actions/documentQualitySecurity.ts` | 33% | 7 | 27 | 16 |  |
 
 *Files that change together in the commit history with no import between them.*
 
