@@ -70,7 +70,7 @@
 
 | File | Score | Commits | Churn | Density | Fan-in | Trend |
 |:-----|:------|:--------|:------|:--------|:-------|:------|
-| `src/actions/documentBundleSizes.ts` | 60.8 | 47 | 1853 | 0.32 | 1 | stable |
+| `src/actions/documentBundleSizes.ts` | 63.9 | 48 | 1864 | 0.32 | 1 | stable |
 | `src/actions/documentDependencies.ts` | 53.5 | 35 | 1187 | 0.34 | 1 | stable |
 | `src/utilities/index.ts` | 48.9 | 46 | 748 | 0.23 | 23 | stable |
 | `src/actions/checkConfigFiles.ts` | 45.4 | 53 | 586 | 0.22 | 1 | cooling |
