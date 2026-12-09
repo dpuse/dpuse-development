@@ -108,6 +108,31 @@ describe('documentBundleSizes', () => {
         for (const name of ['main.js.map', 'index.d.ts', 'shipped-packages.json', '.DS_Store']) expect(readme).not.toContain(name);
     });
 
+    it("lists a file the build copies into the Cloudflare Vite plugin's output folder", async () => {
+        const assetsDirectory = '.cloudflare/output/v1/workers/default/assets';
+        const report = {
+            resources: [
+                { kind: 'asset', name: `${assetsDirectory}/assets/index.js`, uncompressed: 1000, gzip: 300 },
+                { kind: 'chunk', name: 'src/main.ts', uncompressed: 1000, parent: `${assetsDirectory}/assets/index.js` }
+            ],
+            dependencies: []
+        };
+        await project.writeFiles({
+            'bundle-analysis-reports/sonda/index.json': JSON.stringify(report),
+            [`${assetsDirectory}/assets/index.js`]: 'x'.repeat(1000),
+            [`${assetsDirectory}/favicon.svg`]: 'f'.repeat(9000),
+            'README.md': buildReadme('BUNDLE')
+        });
+
+        await documentBundleSizes();
+
+        const readme = await project.readFile('README.md');
+        expect(readme).toContain('| **All 2 files** |');
+        // The path is too long for the label, so it is shortened there and given in full on hover.
+        expect(readme).toContain(`<abbr title="${assetsDirectory}/favicon.svg">`);
+        expect(readme).toContain('favicon.svg</abbr>** | 8.8&nbsp;kB');
+    });
+
     it('gives a build of one file no total row', async () => {
         const report = {
             resources: [

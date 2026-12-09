@@ -21,10 +21,10 @@
 
 | Metric | Value |
 |:-------|------:|
-| Total LOC | 4251 |
+| Total LOC | 4252 |
 | Avg Cyclomatic | 3.0 |
 | P90 Cyclomatic | 7 |
-| Cyclomatic units | Functions: 352, module scopes: 0, templates: 0 |
+| Cyclomatic units | Functions: 353, module scopes: 0, templates: 0 |
 | Dead Files | 0.0% |
 | Dead Exports | 0.0% |
 | Maintainability (avg) | 91.8 |
@@ -39,7 +39,7 @@
 |:-----|:---------------|:-------|:--------|:----------|:--------|:-----|
 | `src/actions/documentQualitySecurity.ts` | 91.5 | 1 | 1 | 0% | 0.19 | 15.0 |
 | `src/actions/documentDependencies.ts` | 84.3 | 1 | 3 | 0% | 0.34 | 13.1 |
-| `src/actions/documentBundleSizes.ts` | 87.9 | 1 | 1 | 0% | 0.31 | 13.0 |
+| `src/actions/documentBundleSizes.ts` | 87.6 | 1 | 1 | 0% | 0.32 | 13.0 |
 | `src/utilities/rustCrates.ts` | 90.0 | 1 | 1 | 0% | 0.24 | 13.0 |
 | `src/utilities/apiReference.ts` | 83.1 | 1 | 1 | 0% | 0.47 | 12.0 |
 | `src/actions/documentOpening.ts` | 91.2 | 1 | 1 | 0% | 0.20 | 12.0 |
@@ -70,12 +70,12 @@
 
 | File | Score | Commits | Churn | Density | Fan-in | Trend |
 |:-----|:------|:--------|:------|:--------|:-------|:------|
-| `src/actions/documentBundleSizes.ts` | 58.9 | 47 | 1853 | 0.31 | 1 | stable |
+| `src/actions/documentBundleSizes.ts` | 60.8 | 47 | 1853 | 0.32 | 1 | stable |
 | `src/actions/documentDependencies.ts` | 53.5 | 35 | 1187 | 0.34 | 1 | stable |
 | `src/utilities/index.ts` | 48.9 | 46 | 748 | 0.23 | 23 | stable |
 | `src/actions/checkConfigFiles.ts` | 45.4 | 53 | 586 | 0.22 | 1 | cooling |
 | `src/actions/documentUsage.ts` | 32.0 | 25 | 424 | 0.21 | 1 | accelerating |
-| `src/actions/documentOpening.ts` | 29.4 | 27 | 455 | 0.20 | 1 | accelerating |
+| `src/actions/documentOpening.ts` | 31.3 | 28 | 465 | 0.20 | 1 | accelerating |
 | `src/actions/documentQualitySecurity.ts` | 20.9 | 16 | 873 | 0.19 | 1 | stable |
 | `src/actions/checkDependencies.ts` | 18.4 | 20 | 256 | 0.20 | 1 | stable |
 | `src/actions/auditDependencies.ts` | 14.7 | 13 | 255 | 0.22 | 2 | accelerating |
@@ -107,11 +107,11 @@
 | `src/actions/checkDependencies.ts` | `src/actions/formatCode.ts` | 48% | 7 | 20 | 9 |  |
 | `src/actions/documentContributingLicense.ts` | `src/actions/documentQualitySecurity.ts` | 45% | 5 | 6 | 16 |  |
 | `src/actions/checkDependencies.ts` | `src/actions/lintCode.ts` | 44% | 6 | 20 | 7 |  |
-| `src/actions/documentOpening.ts` | `src/actions/documentUsage.ts` | 38% | 10 | 27 | 25 |  |
+| `src/actions/documentOpening.ts` | `src/actions/documentUsage.ts` | 38% | 10 | 28 | 25 |  |
 | `src/actions/documentDependencies.ts` | `src/actions/formatCode.ts` | 36% | 8 | 35 | 9 |  |
 | `src/actions/documentQualitySecurity.ts` | `src/actions/documentUsage.ts` | 34% | 7 | 16 | 25 |  |
 | `src/actions/auditDependencies.ts` | `src/actions/documentDependencies.ts` | 33% | 8 | 13 | 35 |  |
-| `src/actions/documentOpening.ts` | `src/actions/documentQualitySecurity.ts` | 33% | 7 | 27 | 16 |  |
+| `src/actions/documentOpening.ts` | `src/actions/documentQualitySecurity.ts` | 32% | 7 | 28 | 16 |  |
 
 *Files that change together in the commit history with no import between them.*
 

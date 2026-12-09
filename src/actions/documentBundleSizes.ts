@@ -56,7 +56,8 @@ type DependencyPath = [path: string, name: string];
 
 export const BUNDLE_REPORT_PATH = 'bundle-analysis-reports/sonda/index.json'; // Written by Sonda during the Vite build.
 const WORKER_REPORT_PATH = 'bundle-analysis-reports/sonda/worker.json'; // Written for an inlined worker, where the project's build adds one.
-const OUTPUT_DIRECTORY = 'dist';
+// A project builds into one of these. The Cloudflare Vite plugin, which builds the app, always writes to '.cloudflare/output'.
+const OUTPUT_DIRECTORIES = ['dist', '.cloudflare/output'];
 // Source maps and type declarations are never loaded by a browser, and the shipped packages record only serves 'npm run document'.
 const UNLISTED_FILE_PATTERN = /^\.|\.map$|\.d\.ts$|^shipped-packages\.json$/;
 
@@ -131,8 +132,8 @@ export async function documentBundleSizes(): Promise<void> {
 // engine's WebAssembly, is measured here. Without these a README would show only the small script that loads it.
 async function measureOtherFiles(analysedNames: Set<string>): Promise<FileEntry[]> {
     const files: FileEntry[] = [];
-    const entries = await readOutputDirectory();
-    for (const entry of entries) {
+    const entriesByDirectory = await Promise.all(OUTPUT_DIRECTORIES.map(async (directory) => readOutputDirectory(directory)));
+    for (const entry of entriesByDirectory.flat()) {
         const name = `${entry.parentPath}/${entry.name}`;
         if (!entry.isFile() || UNLISTED_FILE_PATTERN.test(entry.name) || analysedNames.has(name)) continue;
         const content = await fs.readFile(name);
@@ -141,9 +142,9 @@ async function measureOtherFiles(analysedNames: Set<string>): Promise<FileEntry[
     return files;
 }
 
-async function readOutputDirectory(): Promise<Dirent[]> {
+async function readOutputDirectory(directory: string): Promise<Dirent[]> {
     try {
-        return await fs.readdir(OUTPUT_DIRECTORY, { recursive: true, withFileTypes: true });
+        return await fs.readdir(directory, { recursive: true, withFileTypes: true });
     } catch (error) {
         if ((error as NodeJS.ErrnoException).code === 'ENOENT') return []; // No build yet, or a project that builds elsewhere.
         throw error;
