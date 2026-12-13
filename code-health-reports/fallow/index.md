@@ -21,7 +21,7 @@
 
 | Metric | Value |
 |:-------|------:|
-| Total LOC | 4252 |
+| Total LOC | 4251 |
 | Avg Cyclomatic | 3.0 |
 | P90 Cyclomatic | 7 |
 | Cyclomatic units | Functions: 353, module scopes: 0, templates: 0 |
@@ -80,7 +80,7 @@
 | `src/actions/checkDependencies.ts` | 18.4 | 20 | 256 | 0.20 | 1 | stable |
 | `src/actions/auditDependencies.ts` | 14.7 | 13 | 255 | 0.22 | 2 | accelerating |
 | `src/utilities/cloudflare.ts` | 13.9 | 15 | 324 | 0.17 | 1 | accelerating |
-| `src/actions/publishProject.ts` | 10.6 | 10 | 122 | 0.17 | 1 | cooling |
+| `src/actions/publishProject.ts` | 12.3 | 11 | 126 | 0.17 | 1 | cooling |
 | `src/vite.ts` | 8.8 | 4 | 219 | 0.29 | 1 | accelerating |
 | `src/utilities/rustCrates.ts` | 8.7 | 5 | 232 | 0.24 | 1 | stable |
 | `src/utilities/apiReference.ts` | 7.9 | 3 | 404 | 0.47 | 1 | cooling |

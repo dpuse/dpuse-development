@@ -48,14 +48,13 @@ export async function uploadSampleDataToR2(sourceDirectory: string): Promise<voi
 // which are open to anyone (found October 2026).
 //
 // NOTE: Each project's publish workflow hands Wrangler the GitHub secret 'CLOUDFLARE_PUBLISH_TOKEN'. The secret holds
-// one of three Cloudflare tokens, each allowed only what its projects do, so a compromised release in a repo that only
+// one of two Cloudflare tokens, each allowed only what its projects do, so a compromised release in a repo that only
 // uploads files cannot replace the live app:
 // - 'CLOUDFLARE_PUBLISH_TOKEN_R2_UPLOAD', for projects that only upload files to R2. The organisation secret for the
 //   connectors, tools, presenters, cookbooks and dpuse-resources, and a repo secret in dpuse-engine, because a private
 //   repo cannot read an organisation secret on GitHub's free plan.
-// - 'CLOUDFLARE_PUBLISH_TOKEN_WORKERS_DEPLOY', a repo secret in dpuse-api and dpuse-app, which deploy Workers. A repo
-//   secret is used in place of the organisation secret of the same name.
-// - 'CLOUDFLARE_PUBLISH_TOKEN_WORKERS_DEPLOY_KV', a repo secret in dpuse-kb, which deploys a Worker and writes to KV.
+// - 'CLOUDFLARE_PUBLISH_TOKEN_WORKERS_DEPLOY', a repo secret in dpuse-api, dpuse-app and dpuse-kb, which deploy
+//   Workers. A repo secret is used in place of the organisation secret of the same name.
 // dpuse-shared, dpuse-development and eslint-config-dpuse never call Cloudflare, so the organisation secret is not
 // shared with them.
 export async function uploadModuleConfigToDO(configJSON: ModuleConfig): Promise<void> {
