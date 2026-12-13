@@ -28,8 +28,8 @@ export async function publishProject(): Promise<void> {
         }
 
         // The API, the app and the knowledge base are published by their own 'deploy' scripts: the API's and the app's
-        // deploy their Workers, the knowledge base's loads the docs into Cloudflare KV and deploys the site. Each deploys
-        // before it is registered, so the app is never told of a version that is not live yet.
+        // deploy their Workers, and the knowledge base's deploys the site, which holds the app library's files. Each
+        // deploys before it is registered, so the app is never told of a version that is not live yet.
         const isDeployedByScript = ['api', 'app', 'kb'].includes(moduleTypeConfig.publishedTo);
         if (isDeployedByScript) await spawnCommand('2️⃣  Deploy', 'npm', ['run', 'deploy']);
 
