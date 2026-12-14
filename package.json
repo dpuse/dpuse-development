@@ -93,7 +93,7 @@
     },
     "dependencies": {
         "@cyclonedx/cyclonedx-npm": "^7.0.1",
-        "@dpuse/dpuse-shared": "^1.0.275",
+        "@dpuse/dpuse-shared": "^1.0.276",
         "npm-check-updates": "^23.1.1",
         "spdx-satisfies": "^6.0.1",
         "valibot": "^1.6.0"
