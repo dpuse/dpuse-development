@@ -44,8 +44,9 @@ export async function uploadSampleDataToR2(sourceDirectory: string): Promise<voi
     await bulkPutToR2(SAMPLE_DATA_BUCKET, indexFiles, ['--content-type', 'application/json', '--cache-control', 'no-cache']);
 }
 
-// TODO: Send a release secret with these config writes once dpuse-api requires one on its '/configs' write routes,
-// which are open to anyone (found October 2026).
+// Sends the release secret, because dpuse-api lets only a release change the module list. Each project's publish
+// workflow reads it from the GitHub secret 'DPUSE_RELEASE_SECRET': the organisation secret for the public projects, and
+// a repo secret in each private one, because a private repo cannot read an organisation secret on GitHub's free plan.
 //
 // NOTE: Each project's publish workflow hands Wrangler the GitHub secret 'CLOUDFLARE_PUBLISH_TOKEN'. The secret holds
 // one of two Cloudflare tokens, each allowed only what its projects do, so a compromised release in a repo that only
@@ -58,10 +59,12 @@ export async function uploadSampleDataToR2(sourceDirectory: string): Promise<voi
 // dpuse-shared, dpuse-development and eslint-config-dpuse never call Cloudflare, so the organisation secret is not
 // shared with them.
 export async function uploadModuleConfigToDO(configJSON: ModuleConfig): Promise<void> {
+    const releaseSecret = process.env['DPUSE_RELEASE_SECRET'];
+    if (releaseSecret == null || releaseSecret === '') throw new Error("'DPUSE_RELEASE_SECRET' is not set, so dpuse-api would refuse this module's config.");
     const stateId = configJSON.id;
     const options = {
         body: JSON.stringify(configJSON),
-        headers: { 'Content-Type': 'application/json' },
+        headers: { Authorization: `Bearer ${releaseSecret}`, 'Content-Type': 'application/json' },
         method: 'PUT'
     };
     const response = await fetch(`https://api.dpuse.app/configs/${stateId}`, options);

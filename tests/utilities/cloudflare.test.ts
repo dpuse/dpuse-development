@@ -1,5 +1,5 @@
 // ── External Dependencies & Registrations
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 // ── Local Framework
 import { collectConsoleOutput, useTemporaryProject } from '../support/temporaryProject';
@@ -153,13 +153,36 @@ describe('uploadSampleDataToR2', () => {
 });
 
 describe('configuration uploads', () => {
+    beforeEach(() => {
+        vi.stubEnv('DPUSE_RELEASE_SECRET', 'a-test-release-secret');
+    });
+
+    afterEach(() => {
+        vi.unstubAllEnvs();
+    });
+
     it('stores a configuration by its id, as JSON', async () => {
         const fetch = stubFetch(true);
 
         await uploadModuleConfigToDO({ id: 'dpuse-connector-example' } as Parameters<typeof uploadModuleConfigToDO>[0]);
 
-        const expectedRequest = { body: '{"id":"dpuse-connector-example"}', headers: { 'Content-Type': 'application/json' }, method: 'PUT' };
+        const expectedRequest = {
+            body: '{"id":"dpuse-connector-example"}',
+            headers: { Authorization: 'Bearer a-test-release-secret', 'Content-Type': 'application/json' },
+            method: 'PUT'
+        };
         expect(fetch).toHaveBeenCalledWith('https://api.dpuse.app/configs/dpuse-connector-example', expectedRequest);
+    });
+
+    it.each([
+        ['is not set', undefined],
+        ['is empty', '']
+    ])('sends nothing when the release secret %s', async (_label, releaseSecret) => {
+        const fetch = stubFetch(true);
+        vi.stubEnv('DPUSE_RELEASE_SECRET', releaseSecret);
+
+        await expect(uploadModuleConfigToDO({ id: 'x' } as Parameters<typeof uploadModuleConfigToDO>[0])).rejects.toThrow("'DPUSE_RELEASE_SECRET' is not set");
+        expect(fetch).not.toHaveBeenCalled();
     });
 
     it('rejects with the server message when the store refuses', async () => {
