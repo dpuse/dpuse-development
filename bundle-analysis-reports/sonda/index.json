@@ -1,7 +1,7 @@
 {
   "metadata": {
     "version": "0.14.0",
-    "generatedAt": "2026-12-13T12:00:58.167Z",
+    "generatedAt": "2026-12-14T11:34:57.370Z",
     "integration": "vite",
     "sources": false,
     "gzip": true,
@@ -21,8 +21,8 @@
       "name": "[unassigned]",
       "type": "other",
       "format": "other",
-      "uncompressed": 5522,
-      "gzip": 1229,
+      "uncompressed": 5532,
+      "gzip": 1231,
       "brotli": 0,
       "parent": "dist/dpuse-development.es.js"
     },
@@ -68,8 +68,8 @@
       "kind": "asset",
       "name": "dist/dpuse-development.es.js",
       "type": "script",
-      "uncompressed": 70240,
-      "gzip": 22708,
+      "uncompressed": 70448,
+      "gzip": 22797,
       "brotli": 0
     },
     {
@@ -254,7 +254,7 @@
       "type": "script",
       "format": "esm",
       "uncompressed": 8606,
-      "gzip": 2830,
+      "gzip": 2831,
       "brotli": 0,
       "parent": "dist/dpuse-development.es.js"
     },
@@ -288,7 +288,7 @@
       "type": "script",
       "format": "esm",
       "uncompressed": 14952,
-      "gzip": 4097,
+      "gzip": 4098,
       "brotli": 0,
       "parent": "dist/dpuse-development.es.js"
     },
@@ -339,7 +339,7 @@
       "type": "script",
       "format": "esm",
       "uncompressed": 10265,
-      "gzip": 3140,
+      "gzip": 3141,
       "brotli": 0,
       "parent": "dist/dpuse-development.es.js"
     },
@@ -356,7 +356,7 @@
       "type": "script",
       "format": "esm",
       "uncompressed": 4244,
-      "gzip": 1569,
+      "gzip": 1570,
       "brotli": 0,
       "parent": "dist/dpuse-development.es.js"
     },
@@ -491,15 +491,15 @@
       "name": "src/utilities/cloudflare.ts",
       "type": "script",
       "format": "esm",
-      "uncompressed": 3748
+      "uncompressed": 4013
     },
     {
       "kind": "chunk",
       "name": "src/utilities/cloudflare.ts",
       "type": "script",
       "format": "esm",
-      "uncompressed": 2056,
-      "gzip": 782,
+      "uncompressed": 2254,
+      "gzip": 865,
       "brotli": 0,
       "parent": "dist/dpuse-development.es.js"
     },

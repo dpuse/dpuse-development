@@ -147,11 +147,11 @@ _Note: Sonda's Vite reports currently exclude CSS files, since Vite does not gen
 
 | Chunk/Module/File                                                     | Composition                                                                                   |
 | :-------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------- |
-| **All 4 files**                                                       | 113.4&nbsp;kB&nbsp;·&nbsp;gzip&nbsp;34.6&nbsp;kB                                              |
-| **dist/dpuse-development.es.js**                                      | 68.6&nbsp;kB&nbsp;·&nbsp;gzip&nbsp;22.2&nbsp;kB&nbsp;·&nbsp;60.5%&nbsp;of&nbsp;the&nbsp;build |
-| &nbsp;&nbsp;&nbsp;&nbsp;src → documentDependencies.ts + 21 more       | `██████████████████░░`&nbsp;92.1%&nbsp;·&nbsp;63.2&nbsp;kB                                    |
+| **All 4 files**                                                       | 113.6&nbsp;kB&nbsp;·&nbsp;gzip&nbsp;34.7&nbsp;kB                                              |
+| **dist/dpuse-development.es.js**                                      | 68.8&nbsp;kB&nbsp;·&nbsp;gzip&nbsp;22.3&nbsp;kB&nbsp;·&nbsp;60.6%&nbsp;of&nbsp;the&nbsp;build |
+| &nbsp;&nbsp;&nbsp;&nbsp;src → documentDependencies.ts + 21 more       | `██████████████████░░`&nbsp;92.1%&nbsp;·&nbsp;63.4&nbsp;kB                                    |
 | &nbsp;&nbsp;&nbsp;&nbsp;(bundler output, whitespace & JSON)           | `██░░░░░░░░░░░░░░░░░░`&nbsp;7.9%&nbsp;·&nbsp;5.4&nbsp;kB                                      |
-| **dist/utilities-B-TanmmV.js**                                        | 32.9&nbsp;kB&nbsp;·&nbsp;gzip&nbsp;7.9&nbsp;kB&nbsp;·&nbsp;29.1%&nbsp;of&nbsp;the&nbsp;build  |
+| **dist/utilities-B-TanmmV.js**                                        | 32.9&nbsp;kB&nbsp;·&nbsp;gzip&nbsp;7.9&nbsp;kB&nbsp;·&nbsp;29.0%&nbsp;of&nbsp;the&nbsp;build  |
 | &nbsp;&nbsp;&nbsp;&nbsp;@dpuse/dpuse-shared → dist/dpuse-shared.es.js | `█████████░░░░░░░░░░░`&nbsp;45.3%&nbsp;·&nbsp;14.9&nbsp;kB                                    |
 | &nbsp;&nbsp;&nbsp;&nbsp;src → index.ts                                | `██████░░░░░░░░░░░░░░`&nbsp;28.1%&nbsp;·&nbsp;9.2&nbsp;kB                                     |
 | &nbsp;&nbsp;&nbsp;&nbsp;valibot → dist/index.mjs                      | `███░░░░░░░░░░░░░░░░░`&nbsp;14.5%&nbsp;·&nbsp;4.8&nbsp;kB                                     |

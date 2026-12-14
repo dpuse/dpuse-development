@@ -21,7 +21,7 @@
 
 | Metric | Value |
 |:-------|------:|
-| Total LOC | 4251 |
+| Total LOC | 4254 |
 | Avg Cyclomatic | 3.0 |
 | P90 Cyclomatic | 7 |
 | Cyclomatic units | Functions: 353, module scopes: 0, templates: 0 |
@@ -54,7 +54,7 @@
 | `src/actions/testProject.ts` | 93.6 | 1 | 1 | 0% | 0.12 | 7.0 |
 | `src/actions/documentProject.ts` | 87.5 | 1 | 9 | 0% | 0.11 | 6.0 |
 | `src/actions/syncProjectWithGitHub.ts` | 93.7 | 1 | 1 | 0% | 0.13 | 6.0 |
-| `src/utilities/cloudflare.ts` | 92.1 | 1 | 1 | 0% | 0.17 | 4.0 |
+| `src/utilities/cloudflare.ts` | 91.8 | 1 | 1 | 0% | 0.18 | 4.0 |
 | `src/actions/lintCode.ts` | 94.7 | 1 | 1 | 0% | 0.13 | 4.0 |
 | `src/actions/buildProject.ts` | 94.3 | 1 | 1 | 0% | 0.14 | 3.0 |
 | `src/actions/documentActions.ts` | 95.4 | 1 | 1 | 0% | 0.06 | 3.0 |
@@ -78,11 +78,11 @@
 | `src/actions/documentOpening.ts` | 31.3 | 28 | 465 | 0.20 | 1 | accelerating |
 | `src/actions/documentQualitySecurity.ts` | 20.9 | 16 | 873 | 0.19 | 1 | stable |
 | `src/actions/checkDependencies.ts` | 18.4 | 20 | 256 | 0.20 | 1 | stable |
+| `src/utilities/cloudflare.ts` | 18.3 | 17 | 340 | 0.18 | 1 | accelerating |
 | `src/actions/auditDependencies.ts` | 14.7 | 13 | 255 | 0.22 | 2 | accelerating |
-| `src/utilities/cloudflare.ts` | 13.9 | 15 | 324 | 0.17 | 1 | accelerating |
 | `src/actions/publishProject.ts` | 12.3 | 11 | 126 | 0.17 | 1 | cooling |
 | `src/vite.ts` | 8.8 | 4 | 219 | 0.29 | 1 | accelerating |
-| `src/utilities/rustCrates.ts` | 8.7 | 5 | 232 | 0.24 | 1 | stable |
+| `src/utilities/rustCrates.ts` | 8.6 | 5 | 232 | 0.24 | 1 | stable |
 | `src/utilities/apiReference.ts` | 7.9 | 3 | 404 | 0.47 | 1 | cooling |
 | `src/actions/documentContributingLicense.ts` | 7.7 | 6 | 139 | 0.17 | 1 | accelerating |
 | `src/actions/formatCode.ts` | 7.0 | 9 | 44 | 0.16 | 1 | stable |
