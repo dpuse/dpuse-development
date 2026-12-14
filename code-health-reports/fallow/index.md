@@ -75,7 +75,7 @@
 | `src/utilities/index.ts` | 48.9 | 45 | 740 | 0.23 | 23 | stable |
 | `src/actions/checkConfigFiles.ts` | 45.9 | 53 | 586 | 0.22 | 1 | cooling |
 | `src/actions/documentUsage.ts` | 32.3 | 25 | 424 | 0.21 | 1 | accelerating |
-| `src/actions/documentOpening.ts` | 31.7 | 28 | 465 | 0.20 | 1 | accelerating |
+| `src/actions/documentOpening.ts` | 31.6 | 28 | 465 | 0.20 | 1 | accelerating |
 | `src/actions/documentQualitySecurity.ts` | 21.1 | 16 | 873 | 0.19 | 1 | stable |
 | `src/actions/checkDependencies.ts` | 18.6 | 20 | 256 | 0.20 | 1 | stable |
 | `src/utilities/cloudflare.ts` | 18.1 | 16 | 336 | 0.18 | 1 | accelerating |
@@ -83,7 +83,7 @@
 | `src/actions/publishProject.ts` | 12.4 | 11 | 126 | 0.17 | 1 | cooling |
 | `src/vite.ts` | 8.9 | 4 | 219 | 0.29 | 1 | accelerating |
 | `src/utilities/rustCrates.ts` | 8.8 | 5 | 232 | 0.24 | 1 | stable |
-| `src/utilities/apiReference.ts` | 8.1 | 3 | 404 | 0.47 | 1 | cooling |
+| `src/utilities/apiReference.ts` | 8.0 | 3 | 404 | 0.47 | 1 | cooling |
 | `src/actions/documentContributingLicense.ts` | 7.8 | 6 | 139 | 0.17 | 1 | accelerating |
 | `src/actions/formatCode.ts` | 7.1 | 9 | 44 | 0.16 | 1 | stable |
 | `src/actions/documentApiReference.ts` | 5.8 | 13 | 772 | 0.08 | 1 | cooling |
