@@ -366,6 +366,34 @@ J dpuse-app item 9 (record separator as a record delimiter, custom value delimit
 Repos: dpuse-shared (record delimiter and relaxed quotes in the reading choice config and parse options), the two CSV
 parser tools, dpuse-app (button, popover, folding).
 
+### L ─ File manager
+
+Discussed 2026-12-15. (Needs the user's decision.)
+
+Users manage files through any connector that supports it, and copy or move them from one connector to another. Today
+only the OPFS connector writes: `createFolder`, `dropFolder`, `dropObject`, `renameNode` and `writeObjectContent`. The
+app's only file screen is `AddFilesDialog.vue` (drop zone, progress for each file, cancel, replace, new folder).
+
+Libraries looked at, 2026-12-15. None of them copies between storage backends, and each brings its own look:
+
+- SVAR Vue File Manager 2.6: MIT, ~56 KB gzipped, backend-agnostic, two panes with copy and move. ~590 downloads a week.
+- VueFinder 4.9: MIT, ~147 KB gzipped plus chunks (Uppy, CodeMirror, a cropper). Drivers wrap HTTP endpoints. Its UI is
+  too far from DPUse's.
+- Syncfusion and DevExtreme: paid and far too heavy.
+
+Leaning: build the browser from the app's own components (list rows, `TaskTrail`, menus, `ConfirmDialog`, the
+`AddFilesDialog` pieces), with `@viselect/vanilla` for drag-to-select and VueUse for drop and keyboard shortcuts.
+
+1. Screen design: where the file manager lives, one pane or two, and which actions it offers. (Needs the user's
+   decision.)
+2. Copy and move between connectors in the engine: stream `getReadableStream` from one into `writeObjectContent` on the
+   other, with progress, cancelling and name conflicts handled as `AddFilesDialog` does. A move removes the source only
+   after the write succeeds. (Not done.)
+3. Write actions in other connectors (local files, Dropbox, Google Drive, OneDrive). (Needs the user's OK.)
+
+Repos: dpuse-shared (any new action or option types), dpuse-engine (copy and move), the connectors (write actions),
+dpuse-app (screen).
+
 ## Phase 5 ─ Keep local data
 
 Repo: `dpuse-app`.
