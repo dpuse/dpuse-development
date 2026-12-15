@@ -394,27 +394,37 @@ Leaning: build the browser from the app's own components (list rows, `TaskTrail`
 Repos: dpuse-shared (any new action or option types), dpuse-engine (copy and move), the connectors (write actions),
 dpuse-app (screen).
 
-### M ─ Python analysis in Fly.io Sprites
+### M ─ Python and R analysis
 
 Discussed 2026-12-15. (Needs the user's decision.)
 
-Run Python analysis on a user's data in a Fly.io Sprite, a Linux VM that keeps its files between runs and sleeps when
+Let users run their own Python and R analysis on their data, at two levels:
+
+- In the browser, with Pyodide (Python) and webR (R) in WebAssembly. No account and no server, and the data never leaves
+  the browser. Packages are limited to those built for WebAssembly, and the item must fit in the browser's memory. Suits
+  everyday analysis.
+- In a Fly.io Sprite, for any package, including those with native code, and for data too large for the browser. Suits
+  advanced users, because it needs a Fly account and sends the data to a server.
+
+Fly.io Sprites ─ a Sprite is a Linux VM that keeps its files between runs, so installed packages stay, and sleeps when
 idle. The user brings their own Fly account and token, so the cost is theirs. API: REST at `api.sprites.dev`, bearer
 token. The Node SDK (`@fly/sprites`) needs Node 24, so dpuse-api would call the REST API with `fetch`.
 
 - The app can't call the API directly: a CORS preflight to `api.sprites.dev` returned no `Access-Control-Allow-Origin`
   (checked 2026-12-15). Calls go through dpuse-api, which forwards the user's token.
-- Flow: upload the records from the browser to the Sprite's filesystem, run Python through the exec endpoint, download
-  the results and load them as an item. A checkpoint before each run lets the user roll back.
+- Flow: upload the records from the browser to the Sprite's filesystem, run Python or R through the exec endpoint,
+  download the results and load them as an item. A checkpoint before each run lets the user roll back.
 - Restrict each Sprite's network policy to the domains it needs, so a script can't send user data elsewhere.
 
 1. Where the feature lives: a new connector type, or a step in data views. (Needs the user's decision.)
-2. Where the token lives: in the browser and sent with each request (dpuse-api never holds it, but script in the page
+2. Whether to start with Pyodide and webR, and add Sprites later. (Needs the user's decision.)
+3. Tell the user, before a Sprite run, that their data will be sent to their Fly account. (Not done.)
+4. Where the token lives: in the browser and sent with each request (dpuse-api never holds it, but script in the page
    can read it), or encrypted in dpuse-api (safer from the page, but DPUse holds users' secrets). No connector holds a
    user's own secret today. (Needs the user's decision.)
-3. Check Fly's current Sprites pricing and limits before building. (Not done.)
+5. Check Fly's current Sprites pricing and limits before building. (Not done.)
 
-Repos: dpuse-api (proxy), dpuse-app (connection and screen), dpuse-shared (any new types).
+Repos: dpuse-api (Sprites proxy), dpuse-app (Pyodide and webR, connection and screen), dpuse-shared (any new types).
 
 ## Phase 5 ─ Keep local data
 
