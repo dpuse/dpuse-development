@@ -331,21 +331,16 @@ Connectors:
 
 dpuse-api, dpuse-development and the other repos:
 
-1. The `/configs` write routes in dpuse-api have no auth guard (TODO in `src/index.ts`). (Not done.)
-2. This file and `WORK_IN_PROGRESS_DATA_VIEWS.md` are tracked in a public repo. (Needs the user's OK.)
-3. Lint doesn't fail on warnings: no `--max-warnings 0`, and four rules are 'warn' (`lintCode.ts`). (Needs the user's
+1. This file and `WORK_IN_PROGRESS_DATA_VIEWS.md` are tracked in a public repo. (Needs the user's OK.)
+2. Lint doesn't fail on warnings: no `--max-warnings 0`, and four rules are 'warn' (`lintCode.ts`). (Needs the user's
    decision.)
-4. Two comment labels in `documentQualitySecurity.ts` use an em dash instead of '─'. (Not done.)
-5. End-to-end tests are switched off in dpuse-app's CI (TODO in `ci.yml`). (Needs the user's OK.)
-6. The github profile repo is public, so the config check reports its ci, codeql and publish workflows as missing.
+3. Two comment labels in `documentQualitySecurity.ts` use an em dash instead of '─'. (Not done.)
+4. End-to-end tests are switched off in dpuse-app's CI (TODO in `ci.yml`). (Needs the user's OK.)
+5. The github profile repo is public, so the config check reports its ci, codeql and publish workflows as missing.
    Skip them for type 'github'. (Needs the user's OK.)
-7. `unicorn/prefer-options-parameter` disable comments in dpuse-api (`anthropic.ts`, `openAI.ts`) give no reason. (Not
-   done.)
-8. Try Oxlint in dpuse-shared, and move `extractOperationsFromSource` to oxc-parser. (Needs the user's OK.)
-9. Run a one-off `stableTypeOrdering` type check in dpuse-shared and dpuse-app. (Needs the user's OK.)
-10. Vapor: migrate dpuse-app and build the vue-project demo once Vue 3.6 is stable (3.5.47 is the latest, 3.6 is in beta). (Waiting.)
-11. Regenerate the dpuse-resources README, which still has the "three core activities" text and "TypeScript 6.0.3 or
-    later". (Not done.)
+6. Try Oxlint in dpuse-shared, and move `extractOperationsFromSource` to oxc-parser. (Needs the user's OK.)
+7. Run a one-off `stableTypeOrdering` type check in dpuse-shared and dpuse-app. (Needs the user's OK.)
+8. Vapor: migrate dpuse-app and build the vue-project demo once Vue 3.6 is stable (3.5.47 is the latest, 3.6 is in beta). (Waiting.)
 
 ### K ─ Advanced read options
 
