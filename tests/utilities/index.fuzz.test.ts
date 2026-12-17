@@ -1,5 +1,5 @@
 // ── External Dependencies & Registrations
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 // ── Local Framework
@@ -30,7 +30,7 @@ const project = useTemporaryProject();
 describe('writeReadmeSection (property-based)', () => {
     it('replaces only the text between the markers', async () => {
         await fc.assert(
-            fc.asyncProperty(textArbitrary, textArbitrary, textArbitrary, textArbitrary, async (before, between, after, substitute) => {
+            fc.property(textArbitrary, textArbitrary, textArbitrary, textArbitrary, async (before, between, after, substitute) => {
                 const originalText = `${before}${START_MARKER}${between}${END_MARKER}${after}`;
 
                 expect(await replaceSection(originalText, substitute)).toBe(`${before}${START_MARKER}\n\n${substitute.trim()}\n\n${END_MARKER}${after}`);
@@ -40,7 +40,7 @@ describe('writeReadmeSection (property-based)', () => {
 
     it('gives the same result when applied twice', async () => {
         await fc.assert(
-            fc.asyncProperty(textArbitrary, textArbitrary, textArbitrary, textArbitrary, async (before, between, after, substitute) => {
+            fc.property(textArbitrary, textArbitrary, textArbitrary, textArbitrary, async (before, between, after, substitute) => {
                 const once = await replaceSection(`${before}${START_MARKER}${between}${END_MARKER}${after}`, substitute);
 
                 expect(await replaceSection(once, substitute)).toBe(once);
@@ -50,7 +50,7 @@ describe('writeReadmeSection (property-based)', () => {
 
     it('rejects a README missing a marker', async () => {
         await fc.assert(
-            fc.asyncProperty(textArbitrary, textArbitrary, fc.boolean(), async (text, substitute, isStartKept) => {
+            fc.property(textArbitrary, textArbitrary, fc.boolean(), async (text, substitute, isStartKept) => {
                 const originalText = isStartKept ? `${START_MARKER}${text}` : `${text}${END_MARKER}`;
 
                 await expect(replaceSection(originalText, substitute)).rejects.toThrow();
@@ -60,8 +60,8 @@ describe('writeReadmeSection (property-based)', () => {
 });
 
 describe('resolveOwnerAndRepository (property-based)', () => {
-    it('reads the same owner and repository from every form of a GitHub URL', () => {
-        fc.assert(
+    it('reads the same owner and repository from every form of a GitHub URL', async () => {
+        await fc.assert(
             fc.property(nameArbitrary, nameArbitrary, (owner, repository) => {
                 const urls = [`git+https://github.com/${owner}/${repository}.git`, `https://github.com/${owner}/${repository}`, `git@github.com:${owner}/${repository}.git`];
 
@@ -77,7 +77,7 @@ describe('resolveOwnerAndRepository (property-based)', () => {
 describe('writeJSONFile (property-based)', () => {
     it('writes any JSON object indented by four spaces, ending with a newline, so that it reads back as written', async () => {
         await fc.assert(
-            fc.asyncProperty(fc.dictionary(fc.string(), fc.jsonValue()), async (data) => {
+            fc.property(fc.dictionary(fc.string(), fc.jsonValue()), async (data) => {
                 await writeJSONFile('data/config.json', data);
 
                 const text = await project.readFile('data/config.json');

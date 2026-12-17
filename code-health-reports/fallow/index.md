@@ -74,8 +74,8 @@
 | `src/actions/documentDependencies.ts` | 54.1 | 35 | 1187 | 0.34 | 1 | stable |
 | `src/utilities/index.ts` | 48.9 | 45 | 740 | 0.23 | 23 | stable |
 | `src/actions/checkConfigFiles.ts` | 45.9 | 53 | 586 | 0.22 | 1 | cooling |
-| `src/actions/documentUsage.ts` | 32.3 | 25 | 424 | 0.21 | 1 | accelerating |
-| `src/actions/documentOpening.ts` | 31.6 | 28 | 465 | 0.20 | 1 | accelerating |
+| `src/actions/documentUsage.ts` | 32.4 | 25 | 424 | 0.21 | 1 | accelerating |
+| `src/actions/documentOpening.ts` | 31.7 | 28 | 465 | 0.20 | 1 | accelerating |
 | `src/actions/documentQualitySecurity.ts` | 21.1 | 16 | 873 | 0.19 | 1 | stable |
 | `src/actions/checkDependencies.ts` | 18.6 | 20 | 256 | 0.20 | 1 | stable |
 | `src/utilities/cloudflare.ts` | 18.1 | 16 | 336 | 0.18 | 1 | accelerating |
