@@ -193,8 +193,7 @@ function findSchemaParents(checker: ts.TypeChecker, fields: ts.ObjectLiteralExpr
         const group = ts.isSpreadAssignment(property) ? resolveObjectLiteral(checker, property.expression) : undefined;
         if (group === undefined) return [];
         const owner = fieldGroupOwners.get(group);
-        if (owner === typeName) return findSchemaParents(checker, group, typeName, fieldGroupOwners);
-        return owner === undefined ? [] : [owner];
+        return owner === typeName ? findSchemaParents(checker, group, typeName, fieldGroupOwners) : (owner ?? []);
     });
 }
 
@@ -231,7 +230,7 @@ function listFieldGroups(checker: ts.TypeChecker, typeAlias: ts.TypeAliasDeclara
     const ownGroup = ts.isVariableDeclaration(fields.parent) ? [{ addedFieldCount: 0, group: fields }] : [];
     const spreadGroups = fields.properties.flatMap((property) => {
         const group = ts.isSpreadAssignment(property) ? resolveObjectLiteral(checker, property.expression) : undefined;
-        return group === undefined ? [] : [{ addedFieldCount: fields.properties.length - 1, group }];
+        return group === undefined ? [] : { addedFieldCount: fields.properties.length - 1, group };
     });
     return [...ownGroup, ...spreadGroups];
 }
@@ -304,9 +303,7 @@ function formatParameter(checker: ts.TypeChecker, parameter: ts.Symbol): string 
 // instead, as '{ allowedLicenses, moduleLevel }', leaving out their defaults.
 function formatParameterName(name: ts.BindingName): string {
     if (ts.isIdentifier(name)) return name.text;
-    const names = name.elements.flatMap((element) =>
-        ts.isBindingElement(element) ? [(element.dotDotDotToken === undefined ? '' : '...') + formatParameterName(element.name)] : []
-    );
+    const names = name.elements.flatMap((element) => (ts.isBindingElement(element) ? (element.dotDotDotToken === undefined ? '' : '...') + formatParameterName(element.name) : []));
     return ts.isObjectBindingPattern(name) ? `{ ${names.join(', ')} }` : `[${names.join(', ')}]`;
 }
 

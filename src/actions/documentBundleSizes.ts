@@ -58,6 +58,7 @@ export const BUNDLE_REPORT_PATH = 'bundle-analysis-reports/sonda/index.json'; //
 const WORKER_REPORT_PATH = 'bundle-analysis-reports/sonda/worker.json'; // Written for an inlined worker, where the project's build adds one.
 // A project builds into one of these. The Cloudflare Vite plugin, which builds the app, always writes to '.cloudflare/output'.
 const OUTPUT_DIRECTORIES = ['dist', '.cloudflare/output'];
+const ROLLUP_VIRTUAL_PREFIX = '\u{0}'; // Rollup starts the ids of the helper modules it generates with a null character.
 // Source maps and type declarations are never loaded by a browser, and the shipped packages record only serves 'npm run document'.
 const UNLISTED_FILE_PATTERN = /^\.|\.map$|\.d\.ts$|^shipped-packages\.json$/;
 
@@ -335,7 +336,7 @@ function resolveModule(path: string, dependencyPaths: DependencyPath[]): { group
         return { group: name, file: path.slice(dependencyPath.length + 1) };
     }
     if (path === '[unassigned]') return { group: UNTRACED_LABEL, file: '' }; // Sonda's marker for chunk bytes it can't trace back to a source module.
-    if (path.startsWith('\u{0}')) return { group: '(runtime)', file: path.slice(1) };
+    if (path.startsWith(ROLLUP_VIRTUAL_PREFIX)) return { group: '(runtime)', file: path.slice(1) };
     return path.startsWith('rust/') ? { group: 'wasm', file: shortenCrateFileName(path) } : { group: 'src', file: lastPathSegment(path) };
 }
 

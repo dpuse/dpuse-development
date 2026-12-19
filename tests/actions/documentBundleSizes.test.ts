@@ -8,6 +8,8 @@ import { buildReadme, useTemporaryProject } from '../support/temporaryProject';
 
 // ── Constants ────────────────────────────────────────────────────────────────────────────────────────────────────────
 
+const ROLLUP_VIRTUAL_PREFIX = '\u{0}'; // Rollup starts the ids of the helper modules it generates with a null character.
+
 // Two output files: 'main.js' holds source, a dependency, runtime helpers, wasm and untraced bytes; 'worker.js' holds a
 // single source file. Sizes are chosen so the percentages come out round.
 const SONDA_REPORT = {
@@ -20,7 +22,7 @@ const SONDA_REPORT = {
         { kind: 'chunk', name: 'node_modules/valibot/dist/index.js', uncompressed: 300, gzip: 90, parent: 'main.js' },
         { kind: 'chunk', name: 'node_modules/@scope/pkg/lib/a.js', uncompressed: 50, gzip: 10, parent: 'main.js' },
         { kind: 'chunk', name: 'node_modules/@scope/pkg/lib/b.js', uncompressed: 50, gzip: 10, parent: 'main.js' },
-        { kind: 'chunk', name: '\u{0}commonjsHelpers.js', uncompressed: 20, gzip: 5, parent: 'main.js' },
+        { kind: 'chunk', name: `${ROLLUP_VIRTUAL_PREFIX}commonjsHelpers.js`, uncompressed: 20, gzip: 5, parent: 'main.js' },
         { kind: 'chunk', name: 'rust/parser/pkg/parser_bg.wasm', uncompressed: 60, gzip: 20, parent: 'main.js' },
         { kind: 'chunk', name: '[unassigned]', uncompressed: 20, parent: 'main.js' },
         { kind: 'chunk', name: 'src/worker.ts', uncompressed: 500, gzip: 200, parent: 'worker.js' },

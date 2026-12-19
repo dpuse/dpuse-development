@@ -88,6 +88,9 @@ const MODULE_TYPE_CONFIGS: ModuleTypeConfig[] = [
     { idPrefix: 'github', typeId: 'github', publishedTo: 'github', uploadGroupName: undefined } // The organisation profile repository ('dpuse/.github').
 ];
 
+// ── Terminal ─ Colour codes start with the escape character.
+const ESCAPE = '\u{1B}';
+
 // ── Initialisation ───────────────────────────────────────────────────────────────────────────────────────────────────
 
 const asyncExecFile = promisify(execFile);
@@ -251,8 +254,8 @@ export async function writeTextFile(path: string, data: string): Promise<void> {
 // ── Log
 
 export function logOperationHeader(text: string): void {
-    const cyan = '\u{1B}[36m';
-    const reset = '\u{1B}[0m';
+    const cyan = `${ESCAPE}[36m`;
+    const reset = `${ESCAPE}[0m`;
     console.info(`${cyan}────────────────────────────────────────────────────────────────────────────────`);
     console.info(`▶️  ${text}${reset}`);
 }

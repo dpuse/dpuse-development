@@ -1,7 +1,7 @@
 {
   "metadata": {
     "version": "0.14.0",
-    "generatedAt": "2026-12-19T12:15:07.794Z",
+    "generatedAt": "2026-12-19T15:39:23.779Z",
     "integration": "vite",
     "sources": false,
     "gzip": true,
@@ -22,7 +22,7 @@
       "type": "other",
       "format": "other",
       "uncompressed": 5922,
-      "gzip": 1388,
+      "gzip": 1391,
       "brotli": 0,
       "parent": "dist/dpuse-development.es.js"
     },
@@ -42,42 +42,42 @@
       "type": "other",
       "format": "other",
       "uncompressed": 434,
-      "gzip": 178,
+      "gzip": 180,
       "brotli": 0,
-      "parent": "dist/apiReference-0KeLE2LY.js"
+      "parent": "dist/apiReference-BhUm92q0.js"
     },
     {
       "kind": "chunk",
       "name": "[unassigned]",
       "type": "other",
       "format": "other",
-      "uncompressed": 3977,
+      "uncompressed": 3979,
       "gzip": 451,
       "brotli": 0,
-      "parent": "dist/utilities-LROKtsbs.js"
+      "parent": "dist/utilities-qSC4qlvX.js"
     },
     {
       "kind": "asset",
-      "name": "dist/apiReference-0KeLE2LY.js",
+      "name": "dist/apiReference-BhUm92q0.js",
       "type": "script",
-      "uncompressed": 8644,
-      "gzip": 3188,
+      "uncompressed": 8624,
+      "gzip": 3183,
       "brotli": 0
     },
     {
       "kind": "asset",
       "name": "dist/dpuse-development.es.js",
       "type": "script",
-      "uncompressed": 70469,
-      "gzip": 22774,
+      "uncompressed": 70478,
+      "gzip": 22782,
       "brotli": 0
     },
     {
       "kind": "asset",
-      "name": "dist/utilities-LROKtsbs.js",
+      "name": "dist/utilities-qSC4qlvX.js",
       "type": "script",
-      "uncompressed": 33673,
-      "gzip": 8111,
+      "uncompressed": 33720,
+      "gzip": 8128,
       "brotli": 0
     },
     {
@@ -93,7 +93,7 @@
       "name": "node_modules/@dpuse/dpuse-shared/dist/dpuse-shared.es.js",
       "type": "script",
       "format": "esm",
-      "uncompressed": 79758
+      "uncompressed": 79754
     },
     {
       "kind": "chunk",
@@ -101,9 +101,9 @@
       "type": "script",
       "format": "esm",
       "uncompressed": 15376,
-      "gzip": 3522,
+      "gzip": 3519,
       "brotli": 0,
-      "parent": "dist/utilities-LROKtsbs.js"
+      "parent": "dist/utilities-qSC4qlvX.js"
     },
     {
       "kind": "filesystem",
@@ -117,10 +117,10 @@
       "name": "node_modules/valibot/dist/index.mjs",
       "type": "script",
       "format": "esm",
-      "uncompressed": 4884,
-      "gzip": 1395,
+      "uncompressed": 4886,
+      "gzip": 1396,
       "brotli": 0,
-      "parent": "dist/utilities-LROKtsbs.js"
+      "parent": "dist/utilities-qSC4qlvX.js"
     },
     {
       "kind": "filesystem",
@@ -237,7 +237,7 @@
       "type": "script",
       "format": "esm",
       "uncompressed": 308,
-      "gzip": 192,
+      "gzip": 193,
       "brotli": 0,
       "parent": "dist/dpuse-development.es.js"
     },
@@ -246,15 +246,15 @@
       "name": "src/actions/documentBundleSizes.ts",
       "type": "script",
       "format": "esm",
-      "uncompressed": 13510
+      "uncompressed": 13563
     },
     {
       "kind": "chunk",
       "name": "src/actions/documentBundleSizes.ts",
       "type": "script",
       "format": "esm",
-      "uncompressed": 8542,
-      "gzip": 2805,
+      "uncompressed": 8551,
+      "gzip": 2810,
       "brotli": 0,
       "parent": "dist/dpuse-development.es.js"
     },
@@ -424,7 +424,7 @@
       "type": "script",
       "format": "esm",
       "uncompressed": 809,
-      "gzip": 357,
+      "gzip": 355,
       "brotli": 0,
       "parent": "dist/dpuse-development.es.js"
     },
@@ -474,17 +474,17 @@
       "name": "src/utilities/apiReference.ts",
       "type": "script",
       "format": "esm",
-      "uncompressed": 14211
+      "uncompressed": 14173
     },
     {
       "kind": "chunk",
       "name": "src/utilities/apiReference.ts",
       "type": "script",
       "format": "esm",
-      "uncompressed": 8210,
-      "gzip": 3010,
+      "uncompressed": 8190,
+      "gzip": 3003,
       "brotli": 0,
-      "parent": "dist/apiReference-0KeLE2LY.js"
+      "parent": "dist/apiReference-BhUm92q0.js"
     },
     {
       "kind": "filesystem",
@@ -508,17 +508,17 @@
       "name": "src/utilities/index.ts",
       "type": "script",
       "format": "esm",
-      "uncompressed": 15784
+      "uncompressed": 15817
     },
     {
       "kind": "chunk",
       "name": "src/utilities/index.ts",
       "type": "script",
       "format": "esm",
-      "uncompressed": 9436,
-      "gzip": 2743,
+      "uncompressed": 9479,
+      "gzip": 2762,
       "brotli": 0,
-      "parent": "dist/utilities-LROKtsbs.js"
+      "parent": "dist/utilities-qSC4qlvX.js"
     },
     {
       "kind": "filesystem",
@@ -582,7 +582,7 @@
     },
     {
       "kind": "entrypoint",
-      "source": "dist/apiReference-0KeLE2LY.js",
+      "source": "dist/apiReference-BhUm92q0.js",
       "target": "src/utilities/apiReference.ts",
       "original": null
     }
