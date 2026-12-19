@@ -21,10 +21,10 @@
 
 | Metric | Value |
 |:-------|------:|
-| Total LOC | 4254 |
+| Total LOC | 4267 |
 | Avg Cyclomatic | 3.0 |
 | P90 Cyclomatic | 7 |
-| Cyclomatic units | Functions: 353, module scopes: 0, templates: 0 |
+| Cyclomatic units | Functions: 354, module scopes: 0, templates: 0 |
 | Dead Files | 0.0% |
 | Dead Exports | 0.0% |
 | Maintainability (avg) | 91.8 |
@@ -38,7 +38,7 @@
 | File | Maintainability | Fan-in | Fan-out | Dead Code | Density | Risk |
 |:-----|:---------------|:-------|:--------|:----------|:--------|:-----|
 | `src/actions/documentQualitySecurity.ts` | 91.5 | 1 | 1 | 0% | 0.19 | 15.0 |
-| `src/actions/documentDependencies.ts` | 84.3 | 1 | 3 | 0% | 0.34 | 13.1 |
+| `src/actions/documentDependencies.ts` | 84.6 | 1 | 3 | 0% | 0.33 | 13.1 |
 | `src/actions/documentBundleSizes.ts` | 87.6 | 1 | 1 | 0% | 0.32 | 13.0 |
 | `src/utilities/rustCrates.ts` | 90.0 | 1 | 1 | 0% | 0.24 | 13.0 |
 | `src/utilities/apiReference.ts` | 83.1 | 1 | 1 | 0% | 0.47 | 12.0 |
@@ -70,30 +70,30 @@
 
 | File | Score | Commits | Churn | Density | Fan-in | Trend |
 |:-----|:------|:--------|:------|:--------|:-------|:------|
-| `src/actions/documentBundleSizes.ts` | 64.6 | 48 | 1864 | 0.32 | 1 | stable |
-| `src/actions/documentDependencies.ts` | 54.1 | 35 | 1187 | 0.34 | 1 | stable |
-| `src/utilities/index.ts` | 48.9 | 45 | 740 | 0.23 | 23 | stable |
-| `src/actions/checkConfigFiles.ts` | 45.9 | 53 | 586 | 0.22 | 1 | cooling |
-| `src/actions/documentUsage.ts` | 32.4 | 25 | 424 | 0.21 | 1 | accelerating |
-| `src/actions/documentOpening.ts` | 31.7 | 28 | 465 | 0.20 | 1 | accelerating |
-| `src/actions/documentQualitySecurity.ts` | 21.1 | 16 | 873 | 0.19 | 1 | stable |
-| `src/actions/checkDependencies.ts` | 18.6 | 20 | 256 | 0.20 | 1 | stable |
-| `src/utilities/cloudflare.ts` | 18.1 | 16 | 336 | 0.18 | 1 | accelerating |
-| `src/actions/auditDependencies.ts` | 14.9 | 13 | 255 | 0.22 | 2 | accelerating |
-| `src/actions/publishProject.ts` | 12.4 | 11 | 126 | 0.17 | 1 | cooling |
-| `src/vite.ts` | 8.9 | 4 | 219 | 0.29 | 1 | accelerating |
-| `src/utilities/rustCrates.ts` | 8.8 | 5 | 232 | 0.24 | 1 | stable |
-| `src/utilities/apiReference.ts` | 8.0 | 3 | 404 | 0.47 | 1 | cooling |
-| `src/actions/documentContributingLicense.ts` | 7.8 | 6 | 139 | 0.17 | 1 | accelerating |
-| `src/actions/formatCode.ts` | 7.1 | 9 | 44 | 0.16 | 1 | stable |
-| `src/actions/documentApiReference.ts` | 5.8 | 13 | 772 | 0.08 | 1 | cooling |
-| `src/actions/documentProject.ts` | 4.9 | 7 | 96 | 0.11 | 1 | cooling |
-| `src/actions/syncProjectWithGitHub.ts` | 4.8 | 5 | 88 | 0.13 | 1 | stable |
-| `src/actions/lintCode.ts` | 3.9 | 7 | 49 | 0.13 | 1 | stable |
+| `src/actions/documentBundleSizes.ts` | 65.9 | 48 | 1864 | 0.32 | 1 | stable |
+| `src/actions/documentDependencies.ts` | 53.5 | 35 | 1187 | 0.33 | 1 | stable |
+| `src/utilities/index.ts` | 48.7 | 43 | 737 | 0.23 | 23 | stable |
+| `src/actions/checkConfigFiles.ts` | 46.8 | 53 | 586 | 0.22 | 1 | cooling |
+| `src/actions/documentUsage.ts` | 33.0 | 25 | 424 | 0.21 | 1 | accelerating |
+| `src/actions/documentOpening.ts` | 32.3 | 28 | 465 | 0.20 | 1 | accelerating |
+| `src/actions/documentQualitySecurity.ts` | 21.5 | 16 | 873 | 0.19 | 1 | stable |
+| `src/actions/checkDependencies.ts` | 19.0 | 20 | 256 | 0.20 | 1 | stable |
+| `src/utilities/cloudflare.ts` | 18.5 | 16 | 336 | 0.18 | 1 | accelerating |
+| `src/actions/auditDependencies.ts` | 15.2 | 13 | 255 | 0.22 | 2 | accelerating |
+| `src/actions/publishProject.ts` | 12.7 | 11 | 126 | 0.17 | 1 | cooling |
+| `src/vite.ts` | 9.1 | 4 | 219 | 0.29 | 1 | accelerating |
+| `src/utilities/rustCrates.ts` | 8.9 | 5 | 232 | 0.24 | 1 | stable |
+| `src/utilities/apiReference.ts` | 8.2 | 3 | 404 | 0.47 | 1 | cooling |
+| `src/actions/documentContributingLicense.ts` | 7.9 | 6 | 139 | 0.17 | 1 | accelerating |
+| `src/actions/formatCode.ts` | 7.2 | 9 | 44 | 0.16 | 1 | stable |
+| `src/actions/documentApiReference.ts` | 5.9 | 13 | 772 | 0.08 | 1 | cooling |
+| `src/actions/documentProject.ts` | 5.0 | 7 | 96 | 0.11 | 1 | cooling |
+| `src/actions/syncProjectWithGitHub.ts` | 4.9 | 5 | 88 | 0.13 | 1 | stable |
+| `src/actions/lintCode.ts` | 4.0 | 7 | 49 | 0.13 | 1 | stable |
 | `src/actions/documentActions.ts` | 2.6 | 10 | 102 | 0.06 | 1 | stable |
 | `src/actions/buildProject.ts` | 2.4 | 3 | 56 | 0.14 | 1 | cooling |
-| `vite.config.ts` | 2.2 | 24 | 135 | 0.02 | 0 | stable |
-| `src/actions/testProject.ts` | 2.1 | 3 | 70 | 0.12 | 1 | cooling |
+| `vite.config.ts` | 2.3 | 24 | 135 | 0.02 | 0 | stable |
+| `src/actions/testProject.ts` | 2.2 | 3 | 70 | 0.12 | 1 | cooling |
 
 *2 files excluded (< 3 commits)*
 
@@ -119,9 +119,9 @@
 
 | Efficiency | Category | Effort / Confidence | File | Recommendation |
 |:-----------|:---------|:--------------------|:-----|:---------------|
-| 10.8 | hidden coupling | low / medium | `src/actions/formatCode.ts` | Changes with lintCode.ts in 6 commits (75% coupling) without an import, make the dependency explicit or move the shared logic into one module |
-| 9.1 | hidden coupling | low / medium | `src/actions/lintCode.ts` | Changes with formatCode.ts in 6 commits (75% coupling) without an import, make the dependency explicit or move the shared logic into one module |
-| 8.8 | hidden coupling | medium / medium | `src/actions/auditDependencies.ts` | Changes with formatCode.ts in 6 commits (55% coupling) without an import, make the dependency explicit or move the shared logic into one module |
+| 10.9 | hidden coupling | low / medium | `src/actions/formatCode.ts` | Changes with lintCode.ts in 6 commits (75% coupling) without an import, make the dependency explicit or move the shared logic into one module |
+| 9.2 | hidden coupling | low / medium | `src/actions/lintCode.ts` | Changes with formatCode.ts in 6 commits (75% coupling) without an import, make the dependency explicit or move the shared logic into one module |
+| 8.9 | hidden coupling | medium / medium | `src/actions/auditDependencies.ts` | Changes with formatCode.ts in 6 commits (55% coupling) without an import, make the dependency explicit or move the shared logic into one module |
 
 ---
 

@@ -57,7 +57,7 @@ describe('documentDependencies', () => {
     });
 
     it('leaves development-only packages out, with a warning in their place', async () => {
-        await project.writeFiles({ 'package.json': JSON.stringify({ name: '@dpuse/dpuse-development' }), 'README.md': buildReadme('DEPENDENCY_LICENSES') });
+        await project.writeFiles({ 'package.json': buildPackageJSON({ name: '@dpuse/dpuse-development' }), 'README.md': buildReadme('DEPENDENCY_LICENSES') });
 
         await documentDependencies();
 
@@ -68,7 +68,7 @@ describe('documentDependencies', () => {
 
     it('leaves out packages the project does not ship, such as an optional peer used only in development', async () => {
         await project.writeFiles({
-            'package.json': JSON.stringify({ name: '@dpuse/dpuse-shared' }),
+            'package.json': buildPackageJSON({ name: '@dpuse/dpuse-shared' }),
             'package-lock.json': JSON.stringify({
                 packages: {
                     '': { name: '@dpuse/dpuse-shared', dependencies: { valibot: '^1.5.0' }, devDependencies: { vitest: '^5.0.0', 'shared-both-ways': '^1.0.0' } },
@@ -107,7 +107,7 @@ describe('documentDependencies', () => {
         // npm marks lightningcss's platform binary under Vite as 'optional' rather than 'devOptional', although Vite is a
         // development tool reached from the project only through vue-router's optional peer.
         await project.writeFiles({
-            'package.json': JSON.stringify({ name: 'dpuse-app' }),
+            'package.json': buildPackageJSON({ name: 'dpuse-app' }),
             'package-lock.json': JSON.stringify({
                 packages: {
                     '': { name: 'dpuse-app', dependencies: { 'vue-router': '^5.0.0' }, devDependencies: { vite: '^8.0.0' } },
@@ -135,7 +135,7 @@ describe('documentDependencies', () => {
 
     it('keeps a required peer, which ships with the package that needs it', async () => {
         await project.writeFiles({
-            'package.json': JSON.stringify({ name: '@dpuse/dpuse-shared' }),
+            'package.json': buildPackageJSON({ name: '@dpuse/dpuse-shared' }),
             'package-lock.json': JSON.stringify({
                 packages: {
                     '': { name: '@dpuse/dpuse-shared', dependencies: { plugin: '^1.0.0' } },
@@ -155,7 +155,7 @@ describe('documentDependencies', () => {
     });
 
     it('leaves out of the tree optional peers that are not installed, which npm lists with no version', async () => {
-        await project.writeFiles({ 'package.json': JSON.stringify({ name: '@dpuse/dpuse-shared' }), 'README.md': buildReadme('DEPENDENCY_LICENSES') });
+        await project.writeFiles({ 'package.json': buildPackageJSON({ name: '@dpuse/dpuse-shared' }), 'README.md': buildReadme('DEPENDENCY_LICENSES') });
         bom.packages = { 'valibot@1.5.0': { licenses: 'MIT' } };
         licenseTree.tree = { dependencies: { valibot: { version: '1.5.0', dependencies: { '@opentelemetry/api': {} } } } };
         stubRegistry({});
@@ -181,7 +181,7 @@ describe('documentDependencies', () => {
 
         it('checks exactly the packages the build recorded, including one listed for development, in one table', async () => {
             await project.writeFiles({
-                'package.json': JSON.stringify({ name: 'dpuse-app' }),
+                'package.json': buildPackageJSON({ name: 'dpuse-app' }),
                 'package-lock.json': lockFile,
                 'bundle-analysis-reports/shipped-packages.json': JSON.stringify({ packages: ['@lucide/vue@1.49.0', 'vue-router@5.3.1'], external: [] }),
                 'README.md': buildReadme('DEPENDENCY_LICENSES')
@@ -208,7 +208,7 @@ describe('documentDependencies', () => {
 
         it('lists in the tree only what ships, putting what ships beneath a package that does not in its place', async () => {
             await project.writeFiles({
-                'package.json': JSON.stringify({ name: 'dpuse-app', dependencies: { vue: '^3.5.0' }, devDependencies: { '@vitejs/plugin-vue': '^6.0.0' } }),
+                'package.json': buildPackageJSON({ name: 'dpuse-app', dependencies: { vue: '^3.5.0' }, devDependencies: { '@vitejs/plugin-vue': '^6.0.0' } }),
                 'package-lock.json': JSON.stringify({
                     packages: {
                         '': { name: 'dpuse-app', dependencies: { vue: '^3.5.0' }, devDependencies: { '@vitejs/plugin-vue': '^6.0.0' } },
@@ -256,7 +256,7 @@ describe('documentDependencies', () => {
 
         it('lists a package once beneath a parent that reaches it both directly and through a package that does not ship', async () => {
             await project.writeFiles({
-                'package.json': JSON.stringify({ name: 'dpuse-connector', dependencies: { 'apache-arrow': '17.0.0' } }),
+                'package.json': buildPackageJSON({ name: 'dpuse-connector', dependencies: { 'apache-arrow': '17.0.0' } }),
                 'package-lock.json': JSON.stringify({
                     packages: {
                         '': { name: 'dpuse-connector', dependencies: { 'apache-arrow': '17.0.0' } },
@@ -289,7 +289,7 @@ describe('documentDependencies', () => {
 
         it('adds the Rust crates compiled into the WebAssembly to the table and the tree, under the project’s own crate', async () => {
             await project.writeFiles({
-                'package.json': JSON.stringify({ name: 'dpuse-app' }),
+                'package.json': buildPackageJSON({ name: 'dpuse-app' }),
                 'package-lock.json': lockFile,
                 'bundle-analysis-reports/shipped-packages.json': JSON.stringify({ packages: ['vue-router@5.3.1'], external: [] }),
                 'README.md': buildReadme('DEPENDENCY_LICENSES')
@@ -327,7 +327,7 @@ describe('documentDependencies', () => {
             expect(readme).toContain('|Type|Dependency|Version|License(s)|Document|');
             const javaScriptRow = readme.indexOf('|JavaScript|[vue-router](https://www.npmjs.com/package/vue-router)|5.3.1|MIT|');
             const rustRow = readme.indexOf(
-                '|Rust|[csv-core](https://github.com/BurntSushi/rust-csv)|0.1.13|Unlicense/MIT|[LICENSE-MIT](licenses/downloads/csv-core@0.1.13-LICENSE-MIT) [UNLICENSE](licenses/downloads/csv-core@0.1.13-UNLICENSE)|'
+                '|Rust|[csv-core](https://github.com/BurntSushi/rust-csv)|0.1.13|Unlicense/MIT|[LICENSE-MIT](https://github.com/dpuse/dpuse-app/blob/main/licenses/downloads/csv-core@0.1.13-LICENSE-MIT) [UNLICENSE](https://github.com/dpuse/dpuse-app/blob/main/licenses/downloads/csv-core@0.1.13-UNLICENSE)|'
             );
             expect(javaScriptRow).toBeGreaterThan(-1);
             expect(rustRow).toBeGreaterThan(javaScriptRow); // The JavaScript packages come first, although 'csv-core' sorts before 'vue-router'.
@@ -339,7 +339,7 @@ describe('documentDependencies', () => {
 
         it('includes a package the build leaves to be installed by name, with what that package brings', async () => {
             await project.writeFiles({
-                'package.json': JSON.stringify({ name: 'dpuse-app' }),
+                'package.json': buildPackageJSON({ name: 'dpuse-app' }),
                 'package-lock.json': lockFile,
                 'bundle-analysis-reports/shipped-packages.json': JSON.stringify({ packages: [], external: ['vue-router'] }),
                 'README.md': buildReadme('DEPENDENCY_LICENSES')
@@ -359,7 +359,7 @@ describe('documentDependencies', () => {
 
         it('warns of a recorded package that is not installed, as its licence cannot be checked', async () => {
             await project.writeFiles({
-                'package.json': JSON.stringify({ name: 'dpuse-app' }),
+                'package.json': buildPackageJSON({ name: 'dpuse-app' }),
                 'package-lock.json': lockFile,
                 'bundle-analysis-reports/shipped-packages.json': JSON.stringify({ packages: ['vue-router@5.3.1', 'gone@1.0.0'], external: [] }),
                 'README.md': buildReadme('DEPENDENCY_LICENSES')
@@ -374,7 +374,7 @@ describe('documentDependencies', () => {
     });
 
     it('says the table comes from declared dependencies when the project has no build record', async () => {
-        await project.writeFiles({ 'package.json': JSON.stringify({ name: '@dpuse/dpuse-shared' }), 'README.md': buildReadme('DEPENDENCY_LICENSES') });
+        await project.writeFiles({ 'package.json': buildPackageJSON({ name: '@dpuse/dpuse-shared' }), 'README.md': buildReadme('DEPENDENCY_LICENSES') });
         bom.packages = {};
         stubRegistry({});
 
@@ -385,7 +385,7 @@ describe('documentDependencies', () => {
     });
 
     it('lists each production dependency with its licence, and flags outdated and ageing packages in the tree', async () => {
-        await project.writeFiles({ 'package.json': JSON.stringify({ name: '@dpuse/dpuse-shared' }), 'README.md': buildReadme('DEPENDENCY_LICENSES') });
+        await project.writeFiles({ 'package.json': buildPackageJSON({ name: '@dpuse/dpuse-shared' }), 'README.md': buildReadme('DEPENDENCY_LICENSES') });
         bom.packages = {
             'valibot@1.5.0': { licenses: 'MIT', repository: 'git+https://github.com/open-circle/valibot.git', licenseText: 'MIT License' },
             '@scope/current@2.0.0': { licenses: 'Apache-2.0', licenseText: 'Apache License' },
@@ -419,9 +419,11 @@ describe('documentDependencies', () => {
 
         const readme = await project.readFile('README.md');
         expect(readme).toContain('confirmed to use Apache-2.0, BSD-3-Clause, or MIT');
-        expect(readme).toContain('|[valibot](https://github.com/open-circle/valibot)|1.5.0|MIT|[LICENSE](licenses/downloads/valibot@1.5.0-LICENSE.txt)|');
         expect(readme).toContain(
-            '|[@scope/current](https://www.npmjs.com/package/@scope/current)|2.0.0|Apache-2.0|[LICENSE](licenses/downloads/@scope/current@2.0.0-LICENSE.txt)|'
+            '|[valibot](https://github.com/open-circle/valibot)|1.5.0|MIT|[LICENSE](https://github.com/dpuse/dpuse-shared/blob/main/licenses/downloads/valibot@1.5.0-LICENSE.txt)|'
+        );
+        expect(readme).toContain(
+            '|[@scope/current](https://www.npmjs.com/package/@scope/current)|2.0.0|Apache-2.0|[LICENSE](https://github.com/dpuse/dpuse-shared/blob/main/licenses/downloads/@scope/current@2.0.0-LICENSE.txt)|'
         );
         expect(await project.readFile('licenses/downloads/valibot@1.5.0-LICENSE.txt')).toBe('MIT License');
         expect(await project.readFile('licenses/downloads/@scope/current@2.0.0-LICENSE.txt')).toBe('Apache License');
@@ -443,7 +445,7 @@ describe('documentDependencies', () => {
     });
 
     it('shows an outdated package without a release date', async () => {
-        await project.writeFiles({ 'package.json': JSON.stringify({ name: '@dpuse/dpuse-shared' }), 'README.md': buildReadme('DEPENDENCY_LICENSES') });
+        await project.writeFiles({ 'package.json': buildPackageJSON({ name: '@dpuse/dpuse-shared' }), 'README.md': buildReadme('DEPENDENCY_LICENSES') });
         bom.packages = { 'undated@1.0.0': { licenses: 'MIT' } };
         licenseTree.tree = { dependencies: { undated: { version: '1.0.0' } } };
         stubRegistry({ undated: { latest: '2.0.0', time: {} } });
@@ -459,7 +461,7 @@ describe('documentDependencies', () => {
     });
 
     it('names two allowed licences with "or"', async () => {
-        await project.writeFiles({ 'package.json': JSON.stringify({ name: '@dpuse/dpuse-shared' }), 'README.md': buildReadme('DEPENDENCY_LICENSES') });
+        await project.writeFiles({ 'package.json': buildPackageJSON({ name: '@dpuse/dpuse-shared' }), 'README.md': buildReadme('DEPENDENCY_LICENSES') });
         bom.packages = {};
         licenseTree.tree = {};
         stubRegistry({});
@@ -470,7 +472,7 @@ describe('documentDependencies', () => {
     });
 
     it('claims commercial use only for standard licences, leaving any other to its own terms', async () => {
-        await project.writeFiles({ 'package.json': JSON.stringify({ name: '@dpuse/dpuse-shared' }), 'README.md': buildReadme('DEPENDENCY_LICENSES') });
+        await project.writeFiles({ 'package.json': buildPackageJSON({ name: '@dpuse/dpuse-shared' }), 'README.md': buildReadme('DEPENDENCY_LICENSES') });
         bom.packages = {};
         licenseTree.tree = {};
         stubRegistry({});
@@ -487,6 +489,15 @@ describe('documentDependencies', () => {
     });
 
     describe('licences', () => {
+        it('exits when package.json names no repository, as each licence link points to the repository on GitHub', async () => {
+            await project.writeFiles({ 'package.json': JSON.stringify({ name: '@dpuse/dpuse-shared' }), 'README.md': buildReadme('DEPENDENCY_LICENSES') });
+
+            await expect(documentDependencies()).rejects.toThrow('process.exit(1)');
+
+            const expectedError = new Error("package.json 'repository' field is required to link licence files.");
+            expect(console.error).toHaveBeenCalledWith('❌  Error documenting dependencies', expectedError);
+        });
+
         it('exits, naming each package whose licence is not allowed', async () => {
             const packages = { 'fine@1.0.0': { licenses: 'MIT' }, 'copyleft@2.0.0': { licenses: 'GPL-3.0-only' }, 'undeclared@3.0.0': {} };
 
@@ -537,7 +548,9 @@ describe('documentDependencies', () => {
 
             expect(await project.readFile('licenses/downloads/stated@1.0.0-LICENSE.txt')).toBe('# Stated\n\nLicence: MIT');
             const readme = await project.readFile('README.md');
-            expect(readme).toContain('|[stated](https://www.npmjs.com/package/stated)|1.0.0|MIT|[LICENSE](licenses/downloads/stated@1.0.0-LICENSE.txt)|');
+            expect(readme).toContain(
+                '|[stated](https://www.npmjs.com/package/stated)|1.0.0|MIT|[LICENSE](https://github.com/dpuse/dpuse-shared/blob/main/licenses/downloads/stated@1.0.0-LICENSE.txt)|'
+            );
             expect(readme).toContain('|[silent](https://www.npmjs.com/package/silent)|1.0.0|MIT|⚠️  No license file|');
         });
 
@@ -553,6 +566,12 @@ describe('documentDependencies', () => {
 });
 
 // ── Helpers ──────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+// Licence links point to the repository on GitHub, so every project names one, as the DPUse projects do.
+function buildPackageJSON(fields: { name: string } & Record<string, unknown>): string {
+    const repositoryName = fields.name.replace(/^@[^/]+\//, '');
+    return JSON.stringify({ repository: { type: 'git', url: `git+https://github.com/dpuse/${repositoryName}.git` }, ...fields });
+}
 
 // npm registry answers, keyed by package name.
 function stubRegistry(packages: Record<string, 'fail' | 'reject' | { latest: string; time: Record<string, string> }>): void {
@@ -600,7 +619,7 @@ function buildLicenseChoice(licenses: string): object {
 
 // Documents a project with no build record whose installed packages are the ones given.
 async function documentPackages(packages: Record<string, PackageFixture>, allowedLicenses?: string): Promise<void> {
-    await project.writeFiles({ 'package.json': JSON.stringify({ name: '@dpuse/dpuse-shared' }), 'README.md': buildReadme('DEPENDENCY_LICENSES') });
+    await project.writeFiles({ 'package.json': buildPackageJSON({ name: '@dpuse/dpuse-shared' }), 'README.md': buildReadme('DEPENDENCY_LICENSES') });
     bom.packages = packages;
     licenseTree.tree = {};
     stubRegistry({});

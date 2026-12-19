@@ -147,9 +147,9 @@ _Note: Sonda's Vite reports currently exclude CSS files, since Vite does not gen
 
 | Chunk/Module/File                                                     | Composition                                                                                   |
 | :-------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------- |
-| **All 4 files**                                                       | 113.3&nbsp;kB&nbsp;·&nbsp;gzip&nbsp;34.7&nbsp;kB                                              |
-| **dist/dpuse-development.es.js**                                      | 68.6&nbsp;kB&nbsp;·&nbsp;gzip&nbsp;22.2&nbsp;kB&nbsp;·&nbsp;60.5%&nbsp;of&nbsp;the&nbsp;build |
-| &nbsp;&nbsp;&nbsp;&nbsp;src → documentDependencies.ts + 21 more       | `██████████████████░░`&nbsp;91.6%&nbsp;·&nbsp;62.8&nbsp;kB                                    |
+| **All 4 files**                                                       | 113.6&nbsp;kB&nbsp;·&nbsp;gzip&nbsp;34.7&nbsp;kB                                              |
+| **dist/dpuse-development.es.js**                                      | 68.8&nbsp;kB&nbsp;·&nbsp;gzip&nbsp;22.2&nbsp;kB&nbsp;·&nbsp;60.6%&nbsp;of&nbsp;the&nbsp;build |
+| &nbsp;&nbsp;&nbsp;&nbsp;src → documentDependencies.ts + 21 more       | `██████████████████░░`&nbsp;91.6%&nbsp;·&nbsp;63.0&nbsp;kB                                    |
 | &nbsp;&nbsp;&nbsp;&nbsp;(bundler output, whitespace & JSON)           | `██░░░░░░░░░░░░░░░░░░`&nbsp;8.4%&nbsp;·&nbsp;5.8&nbsp;kB                                      |
 | **dist/utilities-LROKtsbs.js**                                        | 32.9&nbsp;kB&nbsp;·&nbsp;gzip&nbsp;7.9&nbsp;kB&nbsp;·&nbsp;29.0%&nbsp;of&nbsp;the&nbsp;build  |
 | &nbsp;&nbsp;&nbsp;&nbsp;@dpuse/dpuse-shared → dist/dpuse-shared.es.js | `█████████░░░░░░░░░░░`&nbsp;45.7%&nbsp;·&nbsp;15.0&nbsp;kB                                    |
@@ -215,9 +215,6 @@ This section is updated each time `npm run document` is run. Settings come from 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/dpuse/dpuse-development/badge)](https://scorecard.dev/viewer/?uri=github.com/dpuse/dpuse-development)
 
 This project is working towards the [OpenSSF Best Practices](https://www.bestpractices.dev) Passing badge, a self-certification covering security policy, vulnerability reporting, build processes, code quality, and more. Currently the [OpenSSF Scorecard](https://scorecard.dev) provides an independent automated assessment of the project's security practices and is an ongoing area of improvement.
-
-> [!NOTE]
-> The Scorecard score is below the maximum for two reasons. The project does not have the OpenSSF Best Practices badge yet, and some checks need a second reviewer, which a solo-maintained project cannot provide, or a pull-request workflow, which this project does not use.
 
 ### Reporting Vulnerabilities
 

@@ -1,5 +1,6 @@
 // ── External Dependencies & Registrations
 import { promises as fs } from 'node:fs';
+import type { PackageJson } from 'type-fest';
 import path from 'node:path';
 
 // ── Local Framework
@@ -13,6 +14,7 @@ import {
     logStepHeader,
     readJSONFile,
     readTextFileOrNull,
+    resolveOwnerAndRepository,
     spawnCommandToFile,
     writeJSONFile,
     writeReadmeSection
@@ -90,6 +92,7 @@ interface RootPackage {
 
 interface ShippedReadmeContext {
     allowedLicenses: string;
+    licensesURL: string;
     productionNames: Set<string>;
     rustCrates: { crates: RustCrate[]; treeItems: RustCrateTreeItem[] } | null;
     shippedKeys: Set<string>;
@@ -143,6 +146,7 @@ export async function documentDependencies(allowedLicenses = 'MIT'): Promise<voi
             return;
         }
 
+        const licensesURL = buildLicensesURL(await readJSONFile<PackageJson>('package.json'));
         await clearDirectory('1️⃣  Clear downloaded licenses', 'licenses/downloads');
         const lockPackages = await readLockPackages();
         const shippedRecord = await readShippedRecord();
@@ -152,7 +156,7 @@ export async function documentDependencies(allowedLicenses = 'MIT'): Promise<voi
             const unshippedPackages = listUnshippedPackages(lockPackages);
             await checkLicenses('2️⃣  Identify production licenses', allowedLicenses, [rootPackage.name ?? '', ...unshippedPackages], true);
             await spawnCommandToFile('3️⃣  Identify transitive dependencies', 'npm', ['ls', '--all', '--json', '--omit=dev'], LICENSE_TREE_PATH);
-            await insertDeclaredLicensesIntoReadme('4️⃣ ', allowedLicenses, new Set(unshippedPackages));
+            await insertDeclaredLicensesIntoReadme('4️⃣ ', allowedLicenses, licensesURL, new Set(unshippedPackages));
         } else {
             const shippedKeys = collectShippedKeys(shippedRecord, lockPackages);
             const installedKeys = listInstalledKeys(lockPackages);
@@ -165,7 +169,7 @@ export async function documentDependencies(allowedLicenses = 'MIT'): Promise<voi
             // development tools' part of it do not stop the tree being written.
             await spawnCommandToFile('3️⃣  Identify transitive dependencies', 'npm', ['ls', '--all', '--json'], LICENSE_TREE_PATH, true);
             const rustCrates = await documentRustCrates('4️⃣  Identify Rust crates compiled into the WebAssembly', allowedLicenses);
-            const readmeContext = { allowedLicenses, productionNames: listProductionNames(rootPackage), rustCrates, shippedKeys };
+            const readmeContext = { allowedLicenses, licensesURL, productionNames: listProductionNames(rootPackage), rustCrates, shippedKeys };
             await insertShippedLicensesIntoReadme(rustCrates === null ? '4️⃣ ' : '5️⃣ ', readmeContext);
         }
 
@@ -186,7 +190,7 @@ async function skipDependencyDocumentation(name: string): Promise<void> {
     await writeReadmeSection(`${LICENSES_HEADING}\n\n${message}`, START_MARKER, END_MARKER);
 }
 
-async function insertDeclaredLicensesIntoReadme(stepIcon: string, allowedLicenses: string, unshippedPackages: Set<string>): Promise<void> {
+async function insertDeclaredLicensesIntoReadme(stepIcon: string, allowedLicenses: string, licensesURL: string, unshippedPackages: Set<string>): Promise<void> {
     logStepHeader(`${stepIcon} Insert licenses into 'README.md'`);
 
     const licenseTree = await readJSONFile<NpmPackageTree>(LICENSE_TREE_PATH);
@@ -195,7 +199,7 @@ async function insertDeclaredLicensesIntoReadme(stepIcon: string, allowedLicense
     const licensesIntro = buildLicensesIntro(allowedLicenses, false);
     let licensesContent = `${licensesIntro}\n\n|Dependency|Version|License(s)|Document|\n|:-|:-:|:-|:-|\n`;
     for (const license of licensesByKey.values()) {
-        licensesContent += formatLicenseRow(license);
+        licensesContent += formatLicenseRow(license, licensesURL);
     }
 
     const treeItems: string[] = [];
@@ -213,17 +217,17 @@ async function insertDeclaredLicensesIntoReadme(stepIcon: string, allowedLicense
 async function insertShippedLicensesIntoReadme(stepIcon: string, context: ShippedReadmeContext): Promise<void> {
     logStepHeader(`${stepIcon} Insert licenses into 'README.md'`);
 
-    const { allowedLicenses, productionNames, rustCrates, shippedKeys } = context;
+    const { allowedLicenses, licensesURL, productionNames, rustCrates, shippedKeys } = context;
     const licensesByKey = await readLicenses();
     const crateLicensesByKey = new Map((rustCrates?.crates ?? []).map((crate) => [`${crate.name}@${crate.version}`, convertCrateToLicense(crate)]));
     const hasRustCrates = rustCrates !== null;
     const tableHeader = hasRustCrates ? '|Type|Dependency|Version|License(s)|Document|\n|:-|:-|:-:|:-|:-|' : '|Dependency|Version|License(s)|Document|\n|:-|:-:|:-|:-|';
     let licensesContent = `${buildLicensesIntro(allowedLicenses, true, hasRustCrates)}\n\n${tableHeader}\n`;
     for (const license of licensesByKey.values().toArray().toSorted(compareLicenses)) {
-        licensesContent += formatLicenseRow(license, hasRustCrates ? 'JavaScript' : undefined);
+        licensesContent += formatLicenseRow(license, licensesURL, hasRustCrates ? 'JavaScript' : undefined);
     }
     for (const license of crateLicensesByKey.values().toArray().toSorted(compareLicenses)) {
-        licensesContent += formatLicenseRow(license, 'Rust');
+        licensesContent += formatLicenseRow(license, licensesURL, 'Rust');
     }
 
     // Production dependencies first, so a package reached both ways is placed under the one that ships it.
@@ -576,10 +580,19 @@ async function fetchNpmData(name: string, version: string): Promise<{ latestVers
     return { latestVersion: '', latestPublishedDate: '', publishedDate: '' };
 }
 
+// The 'licenses' folder on GitHub. A README is also shown away from GitHub, such as by sites that copy it from npm,
+// where a relative link can resolve against the package's homepage instead, so each licence link is a full address.
+function buildLicensesURL(packageJSON: PackageJson): string {
+    const { owner, repository } = resolveOwnerAndRepository(packageJSON, 'link licence files');
+    return `https://github.com/${owner}/${repository}/blob/main/licenses`;
+}
+
 // The type, 'JavaScript' or 'Rust', is only given where the table holds both.
-function formatLicenseRow(license: License, typeLabel?: string): string {
+function formatLicenseRow(license: License, licensesURL: string, typeLabel?: string): string {
     const licenseLink =
-        license.licenseFiles.length === 0 ? '⚠️  No license file' : license.licenseFiles.map((licenseFile) => `[${licenseFile.label}](licenses/${licenseFile.path})`).join(' ');
+        license.licenseFiles.length === 0
+            ? '⚠️  No license file'
+            : license.licenseFiles.map((licenseFile) => `[${licenseFile.label}](${licensesURL}/${licenseFile.path})`).join(' ');
     const typeCell = typeLabel === undefined ? '' : `|${typeLabel}`;
     return `${typeCell}|[${license.name}](${license.repository})|${license.installedVersion}|${license.licenseTypes}|${licenseLink}|\n`;
 }
