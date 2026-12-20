@@ -19,8 +19,7 @@ export async function publishProject(): Promise<void> {
         const configJSON = await readJSONFile<ModuleConfig>('config.json');
         const moduleTypeConfig = getModuleTypeConfig(configJSON.id);
 
-        // Where a module goes is set by its type, so every project calls this the same way. Tools go to both places: npm
-        // first, so the app is never told of a version whose npm publish failed.
+        // Where a module goes is set by its type, so every project calls this the same way.
         if (moduleTypeConfig.publishedTo === 'npm') {
             await spawnCommand('1️⃣  Publish to npm', 'npm', ['publish', '--provenance']);
         } else {

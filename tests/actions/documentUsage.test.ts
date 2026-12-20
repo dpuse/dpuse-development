@@ -26,6 +26,16 @@ describe('documentUsage', () => {
         );
     });
 
+    it('describes a tool as an uploaded module, with no npm install command', async () => {
+        await writeProject('dpuse-tool-file-previewer', { name: '@dpuse/dpuse-tool-file-previewer' });
+
+        await documentUsage();
+
+        const readme = await project.readFile('README.md');
+        expect(readme).toContain('This tool is automatically uploaded to the DPUse Engine cloud');
+        expect(readme).not.toContain('npm install @dpuse/dpuse-tool-file-previewer');
+    });
+
     it('describes an npm package with its install command', async () => {
         await writeProject('dpuse-shared', { name: '@dpuse/dpuse-shared' });
 

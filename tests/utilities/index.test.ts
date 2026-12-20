@@ -51,6 +51,7 @@ describe('getModuleTypeConfig', () => {
     it.each([
         ['dpuse-connector-dropbox', 'connector', 'dpuse'],
         ['dpuse-shared', 'shared', 'npm'],
+        ['dpuse-tool-d3-visualiser', 'tool', 'dpuse'],
         ['eslint-config-dpuse', 'eslint', 'npm'],
         ['github', 'github', 'github']
     ])("finds the module type for '%s' by its prefix", (id, typeId, publishedTo) => {

@@ -15,7 +15,7 @@ const END_MARKER = '<!-- USAGE_END -->';
 
 // Module types the DPUse Engine uploads to the cloud for the browser app to load. The engine itself is also uploaded, but
 // isn't something others build their own version of, so it gets the general wording.
-const UPLOADED_MODULE_TYPE_IDS = new Set<ModuleTypeConfig['typeId']>(['connector', 'cookbook', 'presenter']);
+const UPLOADED_MODULE_TYPE_IDS = new Set<ModuleTypeConfig['typeId']>(['connector', 'cookbook', 'presenter', 'tool']);
 
 // Published to npm only so DPUse projects can install them, not for general use, so the npm wording carries a warning.
 const INTERNAL_NPM_MODULE_TYPE_IDS = new Set<ModuleTypeConfig['typeId']>(['development', 'eslint']);

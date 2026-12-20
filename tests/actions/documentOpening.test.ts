@@ -91,13 +91,13 @@ describe('documentOpening', () => {
         }
     });
 
-    it('shows both the DPUse version and npm badges for a tool, which goes to both', async () => {
+    it('shows the DPUse version badge and no npm badge for a tool, which is only uploaded to DPUse', async () => {
         await writeProject({}, undefined, 'dpuse-tool-file-previewer');
 
         await documentOpening();
 
         const readme = await project.readFile('README.md');
-        expect(readme.match(/\[!\[[^\]]+\]/g)).toEqual(['[![License: Apache-2.0]', '[![CI]', '[![DPUse version]', '[![npm version]']);
+        expect(readme.match(/\[!\[[^\]]+\]/g)).toEqual(['[![License: Apache-2.0]', '[![CI]', '[![DPUse version]']);
     });
 
     it('adds the CodeQL, coverage, Fallow and SonarCloud badges, between CI and the published versions, where the project has each check', async () => {
