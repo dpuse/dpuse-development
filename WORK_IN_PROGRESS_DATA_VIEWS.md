@@ -56,8 +56,9 @@ the decisions and how the workflow works. First consolidated on 2026-11-03, and 
   goes into both.
 - Big-number handling is decided (under A2 in WORK_IN_PROGRESS.md) and built in the port: a number is an `f64`, or an
   `i64` when it is a whole number too large to be exact.
-- `classifyValue`, the column tally, the column profile and `convertValue` are ported (A2 item 3 in
-  WORK_IN_PROGRESS.md). Calling them from the parser is next. The profile has no committed test until the column cases
+- `classifyValue`, the column tally, the column profile, `convertValue` and `deriveValue` are ported, and the parser
+  tool audits and converts with them through `auditStream` and `convertStream` (A2 item 3 in WORK_IN_PROGRESS.md).
+  Calling those from dpuse-shared and dpuse-engine is next. The profile has no committed test until the column cases
   hold profile figures.
 
 ## Screens

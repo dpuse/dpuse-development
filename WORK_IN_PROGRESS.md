@@ -212,8 +212,20 @@ Outstanding, in the suggested order:
       the text as written, or nothing. Compared once with the TypeScript on 900,008 generated values, each in 15
       columns, with no difference, numbers and dates bit for bit. A Rust test holds the cases of the TypeScript's own
       `convertValue` tests.
-    - Not done: unit columns and `deriveValue`, header detection, declared column types, `classifyRecordValues` for
-      the preview, and calling any of it from the parser.
+    - Done 2026-12-23, committed in dpuse-tool-rust-csv-core-parser and not released: the tool has two new methods,
+      which nothing calls yet. `auditStream` audits every column inside WebAssembly. It holds the first record back and
+      hands over each column's running type counts, so the caller decides whether it is a header, then completes the
+      columns with the locale and the labels. Each column comes back under `ColumnAuditConfig`'s names, with
+      `unitCounts`, `plainNumberValueCount` and `valueCount` for the caller to build unit columns from.
+      `convertStream` reads each value as its column's type and hands over typed arrays a column at a time, unit
+      columns included (`deriveValue` is ported). It ignores `chunkSize`: a chunk is one 1 MB slice of the stream.
+    - Compared with the engine's auditor through the built WebAssembly on 6,060 generated columns, with no difference
+      on any field. Timed once in Node on a generated 500,000-record, 8-column file (29.6 MB): about 1.2 s the
+      current way and 0.68 s through `auditStream`. Not measured in a browser.
+    - Not done: calling the two methods from the app. dpuse-shared needs them on the parser interface, and
+      `auditObjectContentWithParser` to call `auditStream`. dpuse-engine needs to do header detection, labels and unit
+      columns from what the tool returns. The load needs a path that takes typed columns. Declared column types and
+      `classifyRecordValues` for the preview are not ported, so a source that declares its types audits the current way.
 4. Send Arrow batches from Rust to DuckDB for the load (already under Later). One block of bytes per batch, with no
    per-value JavaScript. Helps DuckDB only, because SQLite binds values one at a time. Needs item 3. Columnar and
    packed-block load paths were tried in JavaScript and added little speed. (Not done.)
