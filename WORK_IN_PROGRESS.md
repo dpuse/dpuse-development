@@ -222,9 +222,18 @@ Outstanding, in the suggested order:
     - Compared with the engine's auditor through the built WebAssembly on 6,060 generated columns, with no difference
       on any field. Timed once in Node on a generated 500,000-record, 8-column file (29.6 MB): about 1.2 s the
       current way and 0.68 s through `auditStream`. Not measured in a browser.
-    - Not done: calling the two methods from the app. dpuse-shared needs them on the parser interface, and
-      `auditObjectContentWithParser` to call `auditStream`. dpuse-engine needs to do header detection, labels and unit
-      columns from what the tool returns. The load needs a path that takes typed columns. Declared column types and
+    - Done 2026-12-23, released in dpuse-shared 1.0.289 and dpuse-engine 1.0.324: the audit can call `auditStream`.
+      `ParserInterface` has an optional `auditStream`, and `ConnectorUtilities` an optional `completeStreamAudit`.
+      `auditObjectContentWithParser` uses the two when the parser has the first and the connector passes the second,
+      and audits the records the current way for declared columns and nested formats. The engine's
+      `completeStreamAudit` does the header detection, labels and unit columns from what the tool returns.
+    - Compared once: the built WebAssembly auditor feeding the engine's `completeStreamAudit` against the engine's own
+      auditor on 7,404 generated audits, with and without headers, whole and partial, with no difference. The engine's
+      auditor sets some keys to `undefined` where the new path leaves them out.
+    - Not done, so no audit takes the new path yet: each connector that calls `auditObjectContentWithParser` has to
+      pass `completeStreamAudit` and be rebuilt, and the tool has to be released. The tool still defines its own copies
+      of the audit types, which dpuse-shared now exports.
+    - Not done: calling `convertStream`. The load needs a path that takes typed columns. Declared column types and
       `classifyRecordValues` for the preview are not ported, so a source that declares its types audits the current way.
 4. Send Arrow batches from Rust to DuckDB for the load (already under Later). One block of bytes per batch, with no
    per-value JavaScript. Helps DuckDB only, because SQLite binds values one at a time. Needs item 3. Columnar and
