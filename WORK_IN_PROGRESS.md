@@ -239,9 +239,21 @@ Outstanding, in the suggested order:
       "Parsing", which now includes the auditing, is 4.23 s, for an audit of 4.74 s. That is the fastest: Supacsv
       takes 6.00 s (0.78 s parsing, 4.71 s auditing) and Papa Parse 6.51 s (1.40 s, 4.56 s). Rust reads the same file
       in 1.19 s in the load, so auditing inside WebAssembly costs about 3 s against about 4.6 s in JavaScript, a
-      smaller gain than the Node timing suggested. Where the 3 s goes has not been profiled. The benchmark's "Audit
-      MB/s" for Rust is no longer comparable with the other parsers', and it does not compare columns or types, so
-      the audit's results in the app are still unchecked. The load is unchanged at 5.23 s.
+      smaller gain than the Node timing suggested. The benchmark's "Audit MB/s" for Rust is no longer comparable with
+      the other parsers', and it does not compare columns or types, so the audit's results in the app are still
+      unchecked. The load is unchanged at 5.23 s. Against the 17:15 run the same day, before the new path, Rust's
+      parsing and auditing together fell from 6.12 s to 4.29 s, and no other parser moved by more than 0.2 s.
+    - Profiled 2026-12-23 in Node on the same file (3.8 s to read and audit): reading 0.8 s, classifying each value
+      1.06 s, the column profile 1.1 s, tallying by type and format 0.4 s, the rest 0.5 s. No single hot spot. 66 of
+      the 70 columns are decimals with tens of thousands of distinct values, so the values kept hardly save a
+      classification. Hashing is only about 0.15 s.
+    - Done 2026-12-23, committed in the tool and not released: a plain number's format id, and a separated number's
+      normal form, are written into one string, not built with `format!`. Reading and auditing fell from 3.78 s to
+      3.25 s in Node, with the audit's output unchanged on the file and on the 7,404 generated audits. Not measured
+      in the app. `cargo fmt` and Clippy are not installed, so neither was run.
+    - Not done, and worth perhaps another 0.5 s together: the profile's per-value ranges and histograms
+      (`add_value_readings`, about 0.58 s, and `ValueHistogram`, 0.28 s), counting formats by their text
+      (`OrderedCounts::increase`, about 0.2 s), and a faster hasher (about 0.1 s). The load comes first.
     - Not done: the tool still defines its own copies of the audit types, which dpuse-shared now exports.
     - Not done: calling `convertStream`. The load needs a path that takes typed columns. Declared column types and
       `classifyRecordValues` for the preview are not ported, so a source that declares its types audits the current way.
