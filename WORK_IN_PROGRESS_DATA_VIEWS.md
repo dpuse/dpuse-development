@@ -59,8 +59,8 @@ the decisions and how the workflow works. First consolidated on 2026-11-03, and 
 - `classifyValue`, the column tally, the column profile, `convertValue` and `deriveValue` are ported, and the parser
   tool audits and converts with them through `auditStream` and `convertStream` (A2 item 3 in WORK_IN_PROGRESS.md).
   dpuse-shared 1.0.289 and dpuse-engine 1.0.324 can call `auditStream`, and the four connectors that audit files pass
-  `completeStreamAudit`. Releasing the tool is next. The profile has no committed test until the column cases hold
-  profile figures.
+  `completeStreamAudit`. The tool is released as 1.0.143, and checking an audit in the app against it is next. The
+  profile has no committed test until the column cases hold profile figures.
 
 ## Screens
 

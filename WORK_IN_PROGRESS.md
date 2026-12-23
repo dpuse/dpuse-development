@@ -233,8 +233,9 @@ Outstanding, in the suggested order:
     - Done 2026-12-23: the four connectors that call `auditObjectContentWithParser` pass `completeStreamAudit`,
       released as application-emulator 1.0.192, file-store-emulator 1.0.401, local-files 1.0.7 and opfs 1.1.107. Only
       an item whose resource declares no columns takes the new path.
-    - Not done, so no audit takes the new path yet: the tool has to be released. The tool still defines its own copies
-      of the audit types, which dpuse-shared now exports.
+    - Done 2026-12-23: the tool is released as 1.0.143 with `auditStream` and `convertStream`. An audit in the app has
+      not been checked against it yet.
+    - Not done: the tool still defines its own copies of the audit types, which dpuse-shared now exports.
     - Not done: calling `convertStream`. The load needs a path that takes typed columns. Declared column types and
       `classifyRecordValues` for the preview are not ported, so a source that declares its types audits the current way.
 4. Send Arrow batches from Rust to DuckDB for the load (already under Later). One block of bytes per batch, with no
