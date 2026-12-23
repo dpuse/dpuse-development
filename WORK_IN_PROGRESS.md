@@ -247,13 +247,18 @@ Outstanding, in the suggested order:
       1.06 s, the column profile 1.1 s, tallying by type and format 0.4 s, the rest 0.5 s. No single hot spot. 66 of
       the 70 columns are decimals with tens of thousands of distinct values, so the values kept hardly save a
       classification. Hashing is only about 0.15 s.
-    - Done 2026-12-23, committed in the tool and not released: a plain number's format id, and a separated number's
-      normal form, are written into one string, not built with `format!`. Reading and auditing fell from 3.78 s to
-      3.25 s in Node, with the audit's output unchanged on the file and on the 7,404 generated audits. Not measured
-      in the app. `cargo fmt` and Clippy are not installed, so neither was run.
-    - Not done, and worth perhaps another 0.5 s together: the profile's per-value ranges and histograms
-      (`add_value_readings`, about 0.58 s, and `ValueHistogram`, 0.28 s), counting formats by their text
-      (`OrderedCounts::increase`, about 0.2 s), and a faster hasher (about 0.1 s). The load comes first.
+    - Done 2026-12-23, released in the tool as 1.0.144: two fixes from the profile. A plain number's format id, and a
+      separated number's normal form, are written into one string, not built with `format!` (about 0.53 s). The maps
+      looked up for every value use `rustc-hash`, and a format's count is looked up once where it was twice (about
+      0.17 s). Reading and auditing fell from 3.84 s to 3.07 s in Node, with the audit's output unchanged on the file
+      and on the 7,404 generated audits. Not measured in the app. `cargo fmt` and Clippy are not installed, so neither
+      was run.
+    - Tried and not kept: tallying a batch a column at a time (about 0.04 s), and `wasm-opt` at `-O3` and `-O4` (no
+      difference).
+    - Not done: the last of the second. Nothing left is worth more than about 0.05 s without a rewrite. The two with
+      size are the memory allocated for each new value (about 0.15 s), which needs a classification that does not
+      own a string, and the CSV reading loop (0.77 s), which copies each value twice but carries the quote and line
+      rules shared with parsing and loading. The load comes first.
     - Not done: the tool still defines its own copies of the audit types, which dpuse-shared now exports.
     - Not done: calling `convertStream`. The load needs a path that takes typed columns. Declared column types and
       `classifyRecordValues` for the preview are not ported, so a source that declares its types audits the current way.
