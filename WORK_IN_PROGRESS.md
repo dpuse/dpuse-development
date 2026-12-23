@@ -230,8 +230,10 @@ Outstanding, in the suggested order:
     - Compared once: the built WebAssembly auditor feeding the engine's `completeStreamAudit` against the engine's own
       auditor on 7,404 generated audits, with and without headers, whole and partial, with no difference. The engine's
       auditor sets some keys to `undefined` where the new path leaves them out.
-    - Not done, so no audit takes the new path yet: each connector that calls `auditObjectContentWithParser` has to
-      pass `completeStreamAudit` and be rebuilt, and the tool has to be released. The tool still defines its own copies
+    - Done 2026-12-23: the four connectors that call `auditObjectContentWithParser` pass `completeStreamAudit`,
+      released as application-emulator 1.0.192, file-store-emulator 1.0.401, local-files 1.0.7 and opfs 1.1.107. Only
+      an item whose resource declares no columns takes the new path.
+    - Not done, so no audit takes the new path yet: the tool has to be released. The tool still defines its own copies
       of the audit types, which dpuse-shared now exports.
     - Not done: calling `convertStream`. The load needs a path that takes typed columns. Declared column types and
       `classifyRecordValues` for the preview are not ported, so a source that declares its types audits the current way.
