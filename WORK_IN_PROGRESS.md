@@ -259,9 +259,20 @@ Outstanding, in the suggested order:
       size are the memory allocated for each new value (about 0.15 s), which needs a classification that does not
       own a string, and the CSV reading loop (0.77 s), which copies each value twice but carries the quote and line
       rules shared with parsing and loading. The load comes first.
-    - Not done: the tool still defines its own copies of the audit types, which dpuse-shared now exports.
-    - Not done: calling `convertStream`. The load needs a path that takes typed columns. Declared column types and
-      `classifyRecordValues` for the preview are not ported, so a source that declares its types audits the current way.
+    - Not done: the tool still defines its own copies of the audit and convert types, which dpuse-shared now exports.
+    - Done 2026-12-23: the load calls `convertStream`. The engine passes the columns and the header setting as
+      `typedColumns`, dpuse-shared calls `convertStream` when the parser has it and the format is delimited text, and
+      the engine builds its store chunks from the typed arrays. The tool also hands over the header, which the engine
+      checks against the columns, and a count of the values that did not fit each column. Released as the tool
+      1.0.145, dpuse-shared 1.0.290, dpuse-engine 1.0.325 and the connectors application-emulator 1.0.193,
+      file-store-emulator 1.0.402, local-files 1.0.8 and opfs 1.1.108. Checked through the real WebAssembly against
+      the current load: 3,027 loads as records, columns and packed columns, 844,944 values, no differences. Reading
+      and converting the benchmark file in Node, without storing, fell from 2.20 s to 1.41 s as packed columns, 2.41 s
+      to 1.72 s as columns and 2.19 s to 1.81 s as records.
+    - Not done: measuring the typed load in the app. A typed chunk is one 1 MB slice of the file, about 2,000 records
+      of the benchmark file where a chunk was 10,000, so the benchmark must show whether storing slows.
+    - Not done: declared column types and `classifyRecordValues` for the preview are not ported, so a source that
+      declares its types audits the current way.
 4. Send Arrow batches from Rust to DuckDB for the load (already under Later). One block of bytes per batch, with no
    per-value JavaScript. Helps DuckDB only, because SQLite binds values one at a time. Needs item 3. Columnar and
    packed-block load paths were tried in JavaScript and added little speed. (Not done.)

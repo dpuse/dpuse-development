@@ -61,8 +61,10 @@ the decisions and how the workflow works. First consolidated on 2026-11-03, and 
   dpuse-shared 1.0.289 and dpuse-engine 1.0.324 can call `auditStream`, and the four connectors that audit files pass
   `completeStreamAudit`. The tool is released as 1.0.143, and the benchmark shows the Rust audit taking the new path
   and the fastest at 4.74 s. The auditing is profiled, and two fixes, released in the tool as 1.0.144, take about
-  0.77 s off it in Node. The load through `convertStream`, and comparing the audit's columns with another parser's in
-  the app, are next. The profile has no committed test until the column cases hold profile figures.
+  0.77 s off it in Node. The load goes through `convertStream` from the tool 1.0.145, dpuse-shared 1.0.290 and
+  dpuse-engine 1.0.325, with no differences from the current load over 3,027 loads. Measuring that load in the app,
+  and comparing the audit's columns with another parser's there, are next. The profile has no committed test until the
+  column cases hold profile figures.
 
 ## Screens
 
