@@ -126,9 +126,11 @@ How inference works:
 
 - `classifyValue` (`src/dataTypes/inference/classification.ts`) says what a value is, for counting. The preview and the
   audit count through `src/dataTypes/columnTally.ts`. `convertValue` (`src/dataTypes/conversion.ts`) reads a value as
-  its column's audited type for the load, with no guessing. `tests/fixtures/inferenceCases.json` holds 328 values and
+  its column's audited type for the load, with no guessing. `tests/fixtures/inferenceCases.json` holds 334 values and
   their expected results, and 57 columns of values with what the audit gives for each, as plain data, for the Rust port
-  to pass too.
+  to pass too. It also lists the 25 characters that are whitespace (`whitespaceCodePoints`), which are the ones
+  JavaScript's `trim()` and `\s` take. Rust's own `trim()` differs: it trims U+0085 and keeps U+FEFF, so the port trims
+  by the list.
 - Column rules: blanks are left out of the 70%. The 70% applies to the main type (numeric, temporal), and the column
   takes the widest subtype present. A column under 70% is text, so nothing is lost. A column of only void values stays
   'unknown'. `invalidValueCount` counts the values that do not fit, which load as null.

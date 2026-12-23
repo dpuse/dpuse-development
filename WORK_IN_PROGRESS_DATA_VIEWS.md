@@ -53,7 +53,6 @@ the decisions and how the workflow works. First consolidated on 2026-11-03, and 
   frequent values, distinct counts), unit columns, header detection or types a source declares.
 - A column of `20260101` and `20260101T101112` becomes text, because the `T` form is not counted as a compact date. It
   has no column case, so that the Rust port does not copy it.
-- No whitespace set shared by JavaScript and Rust.
 - Big-number handling, during the port (A2 item 3 in WORK_IN_PROGRESS.md). The Rust crate reads no numbers today.
 
 ## Screens
