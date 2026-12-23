@@ -196,10 +196,19 @@ Outstanding, in the suggested order:
     - The caller passes the locale's decimal separator and date order, because WebAssembly cannot ask the browser.
     - Characters are classed by a table generated from V8 (Unicode 17), in `unicode_tables.rs`, because Rust's own
       Unicode data was a version behind for 56 characters. A newer V8 needs the table generated again.
-    - Not done: the column profile (distinct counts past 4,000 kept values, sizes, samples, edges, histograms), the
-      figures for each alternative reading (`numericReadings`, `dateReadings`), unit columns, header detection,
-      declared column types, `convertValue`, and calling any of it from the parser. Past 4,000 distinct values the
-      port has no distinct count, so `isCategorical` is false there, where the TypeScript estimates.
+    - Done 2026-12-23, committed in dpuse-tool-rust-csv-core-parser and not released: the column profile. The Rust
+      audit now gives distinct counts (exact, or estimated past 4,000 kept values), the most and least frequent
+      values, the lowest and highest values, value ranges with outliers and the log scale, sizes, digit ranges,
+      invalid samples, and the figures for each alternative reading (`numericReadings`, `dateReadings`).
+    - Compared once with the TypeScript on 6,260 more generated columns, 260 of them with 1,500 to 90,000 values, with
+      no difference on any field. No committed test covers the profile, because the fixture's column cases hold no
+      profile figures.
+    - `Math.floor(Math.log10(x))` is read from a table of V8's rounding points, in `javascript.rs`, so the digit
+      counts and ranges do not depend on the platform's maths library.
+    - The frequent values, invalid samples and formats are lists in Rust, where the TypeScript has objects, so their
+      order can differ from the order JavaScript lists an object's keys in.
+    - Not done: unit columns, header detection, declared column types, `convertValue`, and calling any of it from the
+      parser.
 4. Send Arrow batches from Rust to DuckDB for the load (already under Later). One block of bytes per batch, with no
    per-value JavaScript. Helps DuckDB only, because SQLite binds values one at a time. Needs item 3. Columnar and
    packed-block load paths were tried in JavaScript and added little speed. (Not done.)
