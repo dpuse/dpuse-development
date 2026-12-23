@@ -186,7 +186,20 @@ Outstanding, in the suggested order:
    `LOAD_FORMAT_VERSION` to 4, so existing loads run again.)
 3. One-time port of `classifyValue` and `convertValue` to Rust, so the audit returns only the column summary and no
    value crosses into JavaScript. Most of the audit's time is inference, so this is what would make Rust much faster.
-   Later changes then go into both. Both must pass `inferenceCases.json`. Changes decision 12. (Needs the user's OK.)
+   Later changes then go into both. Both must pass `inferenceCases.json`. Changes decision 12.
+    - Done 2026-12-23, committed in dpuse-tool-rust-csv-core-parser and not released: `classifyValue`, the text
+      subtype checks and the column tally, in `src/inference/`. Nothing calls them yet. `cargo test` runs the fixture's
+      value cases, column cases and whitespace list, read from the dpuse-engine folder beside the tool or from
+      `INFERENCE_CASES_PATH`. CI does not run `cargo test`.
+    - Compared once with the TypeScript on generated data, with no difference: 721,035 values, 313,731 texts against
+      the 16 text subtypes, and 9,000 columns. The generators were temporary and are not in any repo.
+    - The caller passes the locale's decimal separator and date order, because WebAssembly cannot ask the browser.
+    - Characters are classed by a table generated from V8 (Unicode 17), in `unicode_tables.rs`, because Rust's own
+      Unicode data was a version behind for 56 characters. A newer V8 needs the table generated again.
+    - Not done: the column profile (distinct counts past 4,000 kept values, sizes, samples, edges, histograms), the
+      figures for each alternative reading (`numericReadings`, `dateReadings`), unit columns, header detection,
+      declared column types, `convertValue`, and calling any of it from the parser. Past 4,000 distinct values the
+      port has no distinct count, so `isCategorical` is false there, where the TypeScript estimates.
 4. Send Arrow batches from Rust to DuckDB for the load (already under Later). One block of bytes per batch, with no
    per-value JavaScript. Helps DuckDB only, because SQLite binds values one at a time. Needs item 3. Columnar and
    packed-block load paths were tried in JavaScript and added little speed. (Not done.)

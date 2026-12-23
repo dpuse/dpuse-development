@@ -52,9 +52,12 @@ the decisions and how the workflow works. First consolidated on 2026-11-03, and 
 - The column cases in `inferenceCases.json` cover the column rules only. None covers the column profile (ranges,
   frequent values, distinct counts), unit columns, header detection or types a source declares.
 - A column of `20260101` and `20260101T101112` becomes text, because the `T` form is not counted as a compact date. It
-  has no column case, so that the Rust port does not copy it.
-- Big-number handling is decided (under A2 in WORK_IN_PROGRESS.md) and is built during the port (A2 item 3). The Rust
-  crate reads no numbers today.
+  has no column case. The Rust port reads it the same way, because it follows the TypeScript value by value, so a fix
+  goes into both.
+- Big-number handling is decided (under A2 in WORK_IN_PROGRESS.md) and built in the port: a number is an `f64`, or an
+  `i64` when it is a whole number too large to be exact.
+- `classifyValue` and the column tally are ported (A2 item 3 in WORK_IN_PROGRESS.md). The column profile and
+  `convertValue` are next.
 
 ## Screens
 
