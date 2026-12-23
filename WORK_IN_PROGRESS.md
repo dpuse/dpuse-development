@@ -155,6 +155,25 @@ How inference works:
 Rejected: doing the audit and the load in one pass. It only helps while type inference is in JavaScript, and it
 conflicts with moving inference to Rust, where reading the file a second time costs little.
 
+Decided 2026-12-23: Rust reads numbers as the TypeScript audit does, with the same two kinds and the same limits, and
+no big-number library.
+
+- A number is a 64-bit float (`f64`), unless it is a whole number beyond ±(2^53 − 1). Then it is a 64-bit integer
+  (`i64`), which is the `bigint` subtype.
+- A whole number beyond 64 bits is text, and so is a decimal too large for a float, such as `1e400`.
+- Whole digits are read with `i64` parsing, where overflow means text, and every other number with `f64` parsing of the
+  normalised text. Measured on 300,016 decimals, Rust's `parse::<f64>()` and JavaScript's `Number()` gave the same bits
+  every time.
+- A value that is not an exact whole number does not fit an `integer` or `bigint` column and loads as null, as
+  `convertNumericValue` does.
+- A percentage has its decimal point moved in the text before it is read, as `shiftDecimalPoint` does.
+- An `i64` crosses to JavaScript as a `BigInt`, and to a store as a 64-bit integer, which DuckDB and SQLite already
+  take.
+- The port must count a number by its value, so `1` and `1.0` are one value, and must compare an `i64` with an `f64`
+  exactly, not by a cast, because a column's lowest and highest values can mix the two.
+- Rejected: wider integers or exact decimals. Rust would read numbers the TypeScript audit calls text, so the two would
+  disagree, and no store could hold them as numbers.
+
 Outstanding, in the suggested order:
 
 1. Read dates with a numeric time zone. `2023-12-31 10:11:12 +05:30` and `2023-12-31T10:11:12+05:30` now read as a
