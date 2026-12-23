@@ -207,8 +207,13 @@ Outstanding, in the suggested order:
       counts and ranges do not depend on the platform's maths library.
     - The frequent values, invalid samples and formats are lists in Rust, where the TypeScript has objects, so their
       order can differ from the order JavaScript lists an object's keys in.
-    - Not done: unit columns, header detection, declared column types, `convertValue`, and calling any of it from the
-      parser.
+    - Done 2026-12-23, committed in dpuse-tool-rust-csv-core-parser and not released: `convertValue`, as
+      `convert_value` in `conversion.rs`. It gives a boolean, a number, a 64-bit whole number, a time in milliseconds,
+      the text as written, or nothing. Compared once with the TypeScript on 900,008 generated values, each in 15
+      columns, with no difference, numbers and dates bit for bit. A Rust test holds the cases of the TypeScript's own
+      `convertValue` tests.
+    - Not done: unit columns and `deriveValue`, header detection, declared column types, `classifyRecordValues` for
+      the preview, and calling any of it from the parser.
 4. Send Arrow batches from Rust to DuckDB for the load (already under Later). One block of bytes per batch, with no
    per-value JavaScript. Helps DuckDB only, because SQLite binds values one at a time. Needs item 3. Columnar and
    packed-block load paths were tried in JavaScript and added little speed. (Not done.)
