@@ -233,8 +233,15 @@ Outstanding, in the suggested order:
     - Done 2026-12-23: the four connectors that call `auditObjectContentWithParser` pass `completeStreamAudit`,
       released as application-emulator 1.0.192, file-store-emulator 1.0.401, local-files 1.0.7 and opfs 1.1.107. Only
       an item whose resource declares no columns takes the new path.
-    - Done 2026-12-23: the tool is released as 1.0.143 with `auditStream` and `convertStream`. An audit in the app has
-      not been checked against it yet.
+    - Done 2026-12-23: the tool is released as 1.0.143 with `auditStream` and `convertStream`.
+    - Benchmarked 2026-12-23 in the live app (`npm run benchmark:parsers` in dpuse-app, medians of 5 runs on
+      WDICSV.csv, 198.5 MB and 396,970 records). The Rust audit takes the new path: "Auditing values" is 0.06 s and
+      "Parsing", which now includes the auditing, is 4.23 s, for an audit of 4.74 s. That is the fastest: Supacsv
+      takes 6.00 s (0.78 s parsing, 4.71 s auditing) and Papa Parse 6.51 s (1.40 s, 4.56 s). Rust reads the same file
+      in 1.19 s in the load, so auditing inside WebAssembly costs about 3 s against about 4.6 s in JavaScript, a
+      smaller gain than the Node timing suggested. Where the 3 s goes has not been profiled. The benchmark's "Audit
+      MB/s" for Rust is no longer comparable with the other parsers', and it does not compare columns or types, so
+      the audit's results in the app are still unchecked. The load is unchanged at 5.23 s.
     - Not done: the tool still defines its own copies of the audit types, which dpuse-shared now exports.
     - Not done: calling `convertStream`. The load needs a path that takes typed columns. Declared column types and
       `classifyRecordValues` for the preview are not ported, so a source that declares its types audits the current way.
