@@ -154,11 +154,14 @@ conflicts with moving inference to Rust, where reading the file a second time co
 
 Outstanding, in the suggested order:
 
-1. Read dates with a numeric time zone. `2023-12-31 10:11:12 +05:30` stays text, because the delimiters split the
-   offset, so such a column doesn't sort as dates. `Z` and `UTC` are read. Once fixed, those values show converted to
-   UTC, because the store keeps no offset. (Not done, decision pending.)
-2. Read times with milliseconds and no zone. `10:11:12.123` and `10:11:12.123Z` stay text, because `ss` is split on ':'
-   only. Both are recorded as today's behaviour in `inferenceCases.json`, so a fix changes those two cases. (Not done.)
+1. Read dates with a numeric time zone. `2023-12-31 10:11:12 +05:30` and `2023-12-31T10:11:12+05:30` now read as a
+   date and time, as `+05:30`, `+0530` or `+05`. They show converted to UTC, because the store keeps no offset.
+   `2023-12-31 10:11:12+05:30`, with no space or `T`, stays text, because no format has that shape. (Done 2026-12-23,
+   released in dpuse-engine 1.0.322.)
+2. Read times with milliseconds. `10:11:12.123`, with or without `Z`, a numeric time zone or AM and PM, now reads as a
+   time. In a time and in a date and time, the digits after the seconds are a fraction, so `.5` is 500 ms, and digits
+   past the third are dropped. (Done 2026-12-23, released in dpuse-engine 1.0.322. dpuse-app 1.1.144 raises
+   `LOAD_FORMAT_VERSION` to 4, so existing loads run again.)
 3. One-time port of `classifyValue` and `convertValue` to Rust, so the audit returns only the column summary and no
    value crosses into JavaScript. Most of the audit's time is inference, so this is what would make Rust much faster.
    Later changes then go into both. Both must pass `inferenceCases.json`. Changes decision 12. (Needs the user's OK.)
