@@ -269,8 +269,28 @@ Outstanding, in the suggested order:
       the current load: 3,027 loads as records, columns and packed columns, 844,944 values, no differences. Reading
       and converting the benchmark file in Node, without storing, fell from 2.20 s to 1.41 s as packed columns, 2.41 s
       to 1.72 s as columns and 2.19 s to 1.81 s as records.
-    - Not done: measuring the typed load in the app. A typed chunk is one 1 MB slice of the file, about 2,000 records
-      of the benchmark file where a chunk was 10,000, so the benchmark must show whether storing slows.
+    - Measured 2026-12-23 in the app with those versions: the typed load gained almost nothing. Rust's load was 5.09 s
+      (parsing 1.40 s, converting 0.53 s, storing 2.72 s), behind Supacsv at 4.71 s and Papa Parse at 4.77 s. The app
+      loads into SQLite, which takes records, so the engine turned every typed array back into records through a
+      callback for each value. A typed chunk was one 1 MB slice of the file, about 2,000 records where a chunk was
+      10,000, and storing was 0.11 s slower.
+    - Done 2026-12-24, released as the tool 1.0.146 and dpuse-engine 1.0.326: three fixes. The engine fills the
+      records straight from the typed arrays with counted loops, a column at a time (writing each record whole was
+      slower). The tool gathers a load's records until there are `chunkSize` of them, 10,000 by default. The reader
+      takes a value that is whole in its chunk, plain or quoted with no quote inside it, straight from the text into
+      the batch, with one copy where there were three, and a value with nothing in it skips the text checks. csv-core
+      still reads a value split across chunks, an escaped quote, a malformed value and the text's last value. Every
+      value of the benchmark file that is not empty is quoted, numbers included, so the quoted path is what counted.
+      Reading alone fell from 0.77 s to 0.36 s in Node. Checked: the old reader against the new on 800,000 generated
+      inputs with random chunk splits, and on the benchmark file at random chunk sizes, with no differences in values,
+      counts, line numbers or issues, and the 3,027-load comparison again.
+    - Measured 2026-12-24 in the app (WDICSV.csv, medians of 5 runs): Rust is the fastest for both. Audit 3.32 s
+      (parsing with auditing 3.08 s), against Supacsv 5.71 s and Papa Parse 6.10 s. Load 4.07 s (parsing with reading
+      values as their types 0.90 s, converting 0.25 s, storing 2.66 s), against Supacsv 4.29 s and Papa Parse 4.72 s.
+      Storing is about 2.6 s for every parser and Rust's is still 0.06 s above the others.
+    - Not explained: in a first benchmark attempt on 2026-12-24 one Rust load stopped at 157,750 records (41%) and
+      never finished. It did not repeat in the next run's five Rust loads, and the reader checks found nothing. A
+      stalled download would look the same, which is not confirmed.
     - Not done: declared column types and `classifyRecordValues` for the preview are not ported, so a source that
       declares its types audits the current way.
 4. Send Arrow batches from Rust to DuckDB for the load (already under Later). One block of bytes per batch, with no
