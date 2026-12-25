@@ -255,11 +255,12 @@ Outstanding, in the suggested order:
       was run.
     - Tried and not kept: tallying a batch a column at a time (about 0.04 s), and `wasm-opt` at `-O3` and `-O4` (no
       difference).
-    - Not done: the last of the second. Nothing left is worth more than about 0.05 s without a rewrite. The two with
-      size are the memory allocated for each new value (about 0.15 s), which needs a classification that does not
-      own a string, and the CSV reading loop (0.77 s), which copies each value twice but carries the quote and line
-      rules shared with parsing and loading. The load comes first.
-    - Not done: the tool still defines its own copies of the audit and convert types, which dpuse-shared now exports.
+    - Not done: the last of the second. Nothing left is worth more than about 0.05 s without a rewrite. The one with
+      size is the memory allocated for each new value (about 0.15 s), which needs a classification that does not own a
+      string. A first step, done 2026-12-24 and released in the tool as 1.0.147, reuses a value's classification where
+      one is spare (about 0.035 s). The CSV reading loop was reworked with the load, from 0.77 s to 0.36 s.
+    - Done 2026-12-24, released in the tool as 1.0.147: the tool takes the audit and convert types from dpuse-shared,
+      and no longer defines its own copies.
     - Done 2026-12-23: the load calls `convertStream`. The engine passes the columns and the header setting as
       `typedColumns`, dpuse-shared calls `convertStream` when the parser has it and the format is delimited text, and
       the engine builds its store chunks from the typed arrays. The tool also hands over the header, which the engine
@@ -291,11 +292,26 @@ Outstanding, in the suggested order:
     - Not explained: in a first benchmark attempt on 2026-12-24 one Rust load stopped at 157,750 records (41%) and
       never finished. It did not repeat in the next run's five Rust loads, and the reader checks found nothing. A
       stalled download would look the same, which is not confirmed.
-    - Not done: declared column types and `classifyRecordValues` for the preview are not ported, so a source that
-      declares its types audits the current way.
-4. Send Arrow batches from Rust to DuckDB for the load (already under Later). One block of bytes per batch, with no
-   per-value JavaScript. Helps DuckDB only, because SQLite binds values one at a time. Needs item 3. Columnar and
-   packed-block load paths were tried in JavaScript and added little speed. (Not done.)
+    - Done 2026-12-24, released 2026-12-25 as dpuse-shared 1.0.292, dpuse-engine 1.0.327, the tool 1.0.147 and the
+      connectors application-emulator 1.0.194, file-store-emulator 1.0.403, local-files 1.0.9 and opfs 1.1.109: a source
+      that declares its columns' types is audited in Rust too. dpuse-shared hands `completeStreamAudit` the declared
+      columns, the engine passes them to the parser, and Rust takes each declared type in place of the one the values
+      suggest, as `applyDeclaredType` does. Checked against the engine's auditor on 7,404 generated audits with every
+      type and subtype declared, with no differences. `classifyRecordValues` is not ported, and need not be: it reads
+      the 20 or so records of a preview that are already parsed, in the engine, which does not load the parser.
+    - Done 2026-12-24, released with the same versions: `inferenceCases.json` has `profileCases`, 20 columns whose
+      profile both the engine's tests and the Rust tests check, so the two column profiles are held to one answer.
+4. Send Arrow batches from Rust to DuckDB for the load. (Done 2026-12-24, released 2026-12-25 with the same versions and
+   the DuckDB connector 1.0.162.) A store that asks for the `arrowColumns` layout, as the DuckDB connector now does, is
+   handed each column as Arrow keeps it: a validity bit for each value and one block of values in the column's Arrow
+   type, with text as UTF-8 bytes and offsets. Rust builds the blocks, the engine passes them on untouched, and the
+   connector wraps them with `makeData`, so no value is read in JavaScript. A source whose parser makes no Arrow columns
+   gets packed columns, as before. The connector still writes the Arrow table to IPC bytes for DuckDB, which copies
+   blocks and reads no value, so Rust does not write the IPC format itself, which would need the Arrow crate. Checked in
+   Node against real DuckDB: 400 generated loads of every type, 211,092 values, the same table from records, packed
+   columns and Arrow columns. The benchmark file (4 text and 66 decimal columns) loads into DuckDB in 2.50 s, from 2.69
+   s as packed columns: building the Arrow table fell from 0.14 s to 0.035 s, and DuckDB's own insert is 1.57 s either
+   way. Not measured in the app, which loads into SQLite. Helps DuckDB only, because SQLite binds values one at a time.
 5. Keep the downloaded file in OPFS during the audit, so the load reads it locally. Low value while 'Waiting for data'
    is under 1.5 s, but useful for slow connections or connectors with rate limits. (Not done.)
 6. Other formats. A parser tool declares its formats in `dataFormatIds`, and the format list already holds JSON, JSON
@@ -594,8 +610,6 @@ the browser; a token for another account is refused; lint and tests pass in both
 
 ## Later (not in this plan)
 
-- Rust parser sends Arrow IPC batches straight to DuckDB, in place of JS values. This keeps decision 12, because Rust
-  only formats the batches.
 - Transform, and a transformed result used as the source of another data view.
 - Parquet export.
 - Shared Parquet snapshots on R2 (decision 15).
