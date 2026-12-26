@@ -358,10 +358,18 @@ Outstanding, in the suggested order:
       December was slower than the harness in auditing values and storing too, which the run of 26 December was not,
       so those gaps were that run, not the app. The faster audit scan shows in the app: audit parsing fell from 1.43
       to 1.25 s for Papa Parse, 0.64 to 0.48 s for Supacsv and 3.24 to 2.94 s for Rust.
-    - Not done: the app shows Rust's auditing and converting inside its parsing time (parsing 2.9 s, auditing values
-      0.06 s), because the tool reports one time for the whole pass. The tool audits and converts a batch at a time,
-      so it can time each batch and report the two totals, for dpuse-shared and the engine to take off the parsing
-      time. On hold while another change to the Rust tool is uncommitted.
+    - Done 2026-12-26, released as dpuse-shared 1.0.294, the Rust tool 1.0.149, dpuse-engine 1.0.328 and the
+      connectors application emulator 1.0.196, file store emulator 1.0.405, local files 1.0.11 and OPFS 1.1.111: the
+      Rust parser's auditing and converting are timed apart from its parsing. The tool audits and converts a batch at
+      a time, so it reads the clock around each batch, a few hundred times for the benchmark file, and reports the two
+      totals. Converting includes taking the values out of WebAssembly. dpuse-shared takes the auditing off the
+      parsing time, and the engine adds the parser's converting to its own. Totals are unchanged.
+    - Measured 2026-12-26 with the split, for Rust (WDICSV.csv, medians of 5 runs, seconds), the harness first and the
+      app second. Audit: parsing 0.48 and 0.47, auditing values 2.28 and 2.55, total 2.77 and 3.39. Load into SQLite:
+      parsing 0.37 and 0.39, converting values 0.79 and 0.80, storing 2.55 and 2.69, total 3.72 and 4.27. Load into
+      DuckDB: parsing 0.37 and 0.43, converting values 0.56 and 0.50, storing 0.96 and 1.18, total 1.88 and 3.65.
+      Before the split the app showed parsing 2.94 and auditing values 0.06. Rust's parsing now matches Supacsv's
+      (0.48), and its auditing is about half of the JavaScript audit's 4.6 to 4.7.
 4. Send Arrow batches from Rust to DuckDB for the load. (Done 2026-12-24, released 2026-12-25 with the same versions and
    the DuckDB connector 1.0.162.) A store that asks for the `arrowColumns` layout, as the DuckDB connector now does, is
    handed each column as Arrow keeps it: a validity bit for each value and one block of values in the column's Arrow
