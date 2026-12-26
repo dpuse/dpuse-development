@@ -301,6 +301,49 @@ Outstanding, in the suggested order:
       the 20 or so records of a preview that are already parsed, in the engine, which does not load the parser.
     - Done 2026-12-24, released with the same versions: `inferenceCases.json` has `profileCases`, 20 columns whose
       profile both the engine's tests and the Rust tests check, so the two column profiles are held to one answer.
+    - Done 2026-12-25: the D3 DSV parser is dropped. It had nothing the other three JavaScript parsers lack. Adaltas
+      has the most features and is the slowest, Papa Parse is the established one, and Supacsv is the fastest but was
+      first published on 2026-12-08. Its config is deleted from the API and its repository is gone from GitHub. Its
+      source is kept in `tools/_ARCHIVE`.
+    - Done 2026-12-25, released as the Supacsv tool 1.0.105: empty values become nulls in place, the tool takes
+      Supacsv's records through its callback, and line endings are counted four bytes at a time. Reading the benchmark
+      file fell from 0.53 s to 0.38 s in Chrome, against 0.30 s for the library alone. The old tool and the new return
+      the same records for the whole file. Slice sizes from 256 KB to 32 MB made no difference.
+    - Done 2026-12-25, released as the tools Supacsv 1.0.105, Papa Parse 1.0.103, Adaltas 1.0.147 and Rust 1.0.148:
+      cancelling a stream that has already failed, or that fails to cancel, no longer leaves an error nothing handles.
+    - Not done, and decided against: letting Supacsv build its row readers from text. The app's script policy blocks
+      it, the permission cannot be given to one tool, and it is worth about 0.08 s. The two blocked-script lines stay
+      in the console. Supacsv's typed columns and column projection are dropped too.
+    - Done 2026-12-25: `scripts/benchmarkParserSteps` in dpuse-app times each parser step by step in the installed
+      Chrome, through dpuse-shared's and the engine's own code, under the app's script policy, with the file replayed
+      from memory. It has builds of each tool with clocks around its steps, loads into the SQLite and DuckDB
+      connectors' own builds, and can fetch the file at a set speed. Node timings did not predict the app, so Node is
+      no longer used to compare parsers.
+    - Measured 2026-12-25 with it (WDICSV.csv, 2 MB pieces, medians of 3 runs, seconds), for Adaltas, Papa Parse,
+      Supacsv and Rust in that order. Reading: 7.11, 1.15, 0.39, 0.36. Classifying and tallying: 3.74, 4.34, 4.42,
+      about 2.3. Completing the columns: 0.20, 0.20, 0.20, 0.05. Audit: 11.28, 5.91, 5.26, 2.99. Converting and
+      shaping a load as records: 0.51, 0.66, 0.69, about 0.66, and as Arrow columns: 0.58, 0.71, 0.72, about 0.46.
+      Storing: about 2.5 into SQLite and 1.1 into DuckDB, whichever parser reads. Adaltas spends 1.55 s of its reading
+      writing nulls through its `cast` hook, and read in 17.5 s when the pieces were 64 KB. Loading the decoder tool
+      and each parser tool takes a few milliseconds from a local server, which says nothing about a real download.
+    - Found 2026-12-25: with Chrome's DevTools open, WebAssembly runs in a slow debugging mode. The Rust audit of the
+      benchmark file took 7.3 s in the app with DevTools open and 3.1 s of parsing with it closed, and the harness
+      showed the same (6.88 s against 2.87 s). JavaScript parsers are not affected. Time the app with DevTools closed.
+    - Found 2026-12-25: loading into a SQLite table that is already there takes about 10 s for the benchmark file,
+      against about 2.5 s into a new table, because the old table is dropped inside the load's transaction. DuckDB
+      shows no such cost. The app does not meet it: `loadDataViewRecords` gives every load a table of its own
+      (`<data view id>-<random id>`) and drops the earlier table afterwards, outside the load. That drop is counted in
+      the app's storing time, which is 2.6 to 2.9 s against the harness's 2.4 to 2.6 s for the insert alone.
+    - Done 2026-12-25, released 2026-12-26 as dpuse-shared 1.0.293 with the connectors application emulator 1.0.195,
+      file store emulator 1.0.404, local files 1.0.10 and OPFS 1.1.110: dpuse-shared's audit checks every byte of
+      delimited text for quotes, so a stop can end at a record. It now works out whether a quote is open four bytes at
+      a time until a limit or a stop is near. On the benchmark file, where about one byte in ten is a quote or a line
+      break, the check fell from about 0.29 s to about 0.10 s for every parser's audit. A first version that only
+      skipped words with no quote or line break in them gained nothing on this file.
+    - Measured 2026-12-25 in the app (WDICSV.csv, medians of 5 runs, loads into each store). Audit: Rust 3.8 s,
+      Supacsv 5.8 s, Papa Parse 6.6 s, Adaltas 12.8 s. Load into SQLite and into DuckDB: Rust 5.00 s and 3.67 s,
+      Supacsv 5.25 s and 4.05 s, Papa Parse 5.39 s and 4.32 s, Adaltas 11.83 s and 11.14 s. Storing is 2.6 to 2.9 s
+      into SQLite and 1.2 to 1.4 s into DuckDB. The app's figures agree with the harness's.
 4. Send Arrow batches from Rust to DuckDB for the load. (Done 2026-12-24, released 2026-12-25 with the same versions and
    the DuckDB connector 1.0.162.) A store that asks for the `arrowColumns` layout, as the DuckDB connector now does, is
    handed each column as Arrow keeps it: a validity bit for each value and one block of values in the column's Arrow
