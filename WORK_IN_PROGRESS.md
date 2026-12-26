@@ -332,8 +332,9 @@ Outstanding, in the suggested order:
     - Found 2026-12-25: loading into a SQLite table that is already there takes about 10 s for the benchmark file,
       against about 2.5 s into a new table, because the old table is dropped inside the load's transaction. DuckDB
       shows no such cost. The app does not meet it: `loadDataViewRecords` gives every load a table of its own
-      (`<data view id>-<random id>`) and drops the earlier table afterwards, outside the load. That drop is counted in
-      the app's storing time, which is 2.6 to 2.9 s against the harness's 2.4 to 2.6 s for the insert alone.
+      (`<data view id>-<random id>`) and drops the earlier table afterwards, outside the load. The app's storing time
+      is 0.1 to 0.45 s longer than the harness's in every benchmark run, which is not explained: each run is a new
+      guest, so there is no earlier table to drop.
     - Done 2026-12-25, released 2026-12-26 as dpuse-shared 1.0.293 with the connectors application emulator 1.0.195,
       file store emulator 1.0.404, local files 1.0.10 and OPFS 1.1.110: dpuse-shared's audit checks every byte of
       delimited text for quotes, so a stop can end at a record. It now works out whether a quote is open four bytes at
