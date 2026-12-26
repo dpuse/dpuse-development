@@ -370,6 +370,8 @@ Outstanding, in the suggested order:
       DuckDB: parsing 0.37 and 0.43, converting values 0.56 and 0.50, storing 0.96 and 1.18, total 1.88 and 3.65.
       Before the split the app showed parsing 2.94 and auditing values 0.06. Rust's parsing now matches Supacsv's
       (0.48), and its auditing is about half of the JavaScript audit's 4.6 to 4.7.
+    - Found 2026-12-26, not explained: Rust's auditing is 0.27 s slower in the app than in the harness (2.55 against
+      2.28), while its parsing is the same in both.
 4. Send Arrow batches from Rust to DuckDB for the load. (Done 2026-12-24, released 2026-12-25 with the same versions and
    the DuckDB connector 1.0.162.) A store that asks for the `arrowColumns` layout, as the DuckDB connector now does, is
    handed each column as Arrow keeps it: a validity bit for each value and one block of values in the column's Arrow
