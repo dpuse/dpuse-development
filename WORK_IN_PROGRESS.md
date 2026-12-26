@@ -345,6 +345,23 @@ Outstanding, in the suggested order:
       Supacsv 5.8 s, Papa Parse 6.6 s, Adaltas 12.8 s. Load into SQLite and into DuckDB: Rust 5.00 s and 3.67 s,
       Supacsv 5.25 s and 4.05 s, Papa Parse 5.39 s and 4.32 s, Adaltas 11.83 s and 11.14 s. Storing is 2.6 to 2.9 s
       into SQLite and 1.2 to 1.4 s into DuckDB. The app's figures agree with the harness's.
+    - Measured 2026-12-26 with the harness and in the app, on dpuse-shared 1.0.293 (WDICSV.csv, medians of 5 runs,
+      seconds), for Adaltas, Papa Parse, Supacsv and Rust in that order, the harness first and the app second.
+      Audit parsing: 7.36 and 7.91, 1.25 and 1.25, 0.51 and 0.48, 2.82 and 2.94. Auditing values: 3.94 and 3.98, 4.49
+      and 4.58, 4.69 and 4.71, 0.05 and 0.06. Audit: 11.29 and 12.03, 5.75 and 6.11, 5.20 and 5.43, 2.88 and 3.24.
+      Load into SQLite: 10.80 and 11.73, 4.31 and 4.74, 3.72 and 4.14, 3.85 and 4.04. Load into DuckDB: 9.43 and
+      10.47, 3.02 and 3.56, 2.23 and 3.26, 1.87 and 3.33. Storing: 2.5 to 2.7 into SQLite in both, and into DuckDB
+      1.0 to 1.15 in the harness and 1.2 to 1.3 in the app.
+    - Found 2026-12-26: the harness and the app agree step for step, within 0.15 s, and their totals differ by the
+      wait for the download, which the harness does not have. Two differences are not explained: Adaltas parses 0.55
+      to 0.8 s slower in the app, and storing into DuckDB is 0.12 to 0.21 s slower in the app. The app's run of 25
+      December was slower than the harness in auditing values and storing too, which the run of 26 December was not,
+      so those gaps were that run, not the app. The faster audit scan shows in the app: audit parsing fell from 1.43
+      to 1.25 s for Papa Parse, 0.64 to 0.48 s for Supacsv and 3.24 to 2.94 s for Rust.
+    - Not done: the app shows Rust's auditing and converting inside its parsing time (parsing 2.9 s, auditing values
+      0.06 s), because the tool reports one time for the whole pass. The tool audits and converts a batch at a time,
+      so it can time each batch and report the two totals, for dpuse-shared and the engine to take off the parsing
+      time. On hold while another change to the Rust tool is uncommitted.
 4. Send Arrow batches from Rust to DuckDB for the load. (Done 2026-12-24, released 2026-12-25 with the same versions and
    the DuckDB connector 1.0.162.) A store that asks for the `arrowColumns` layout, as the DuckDB connector now does, is
    handed each column as Arrow keeps it: a validity bit for each value and one block of values in the column's Arrow
