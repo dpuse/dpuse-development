@@ -6,8 +6,8 @@
 
 **Clone group 1** (9 lines, 2 instances)
 
-- `src/utilities/index.ts:163-171`
-- `src/utilities/index.ts:178-186`
+- `src/utilities/index.ts:182-190`
+- `src/utilities/index.ts:197-205`
 
 ### Clone Families
 
@@ -21,10 +21,10 @@
 
 | Metric | Value |
 |:-------|------:|
-| Total LOC | 4274 |
+| Total LOC | 4322 |
 | Avg Cyclomatic | 3.1 |
 | P90 Cyclomatic | 7 |
-| Cyclomatic units | Functions: 354, module scopes: 0, templates: 0 |
+| Cyclomatic units | Functions: 358, module scopes: 0, templates: 0 |
 | Dead Files | 0.0% |
 | Dead Exports | 0.0% |
 | Maintainability (avg) | 91.7 |
@@ -46,7 +46,7 @@
 | `src/actions/documentUsage.ts` | 90.9 | 1 | 1 | 0% | 0.21 | 10.0 |
 | `src/actions/auditDependencies.ts` | 90.3 | 2 | 1 | 0% | 0.23 | 9.0 |
 | `src/vite.ts` | 91.3 | 1 | 0 | 0% | 0.29 | 8.3 |
-| `src/utilities/index.ts` | 93.1 | 23 | 0 | 0% | 0.23 | 8.0 |
+| `src/utilities/index.ts` | 93.4 | 23 | 0 | 0% | 0.22 | 8.0 |
 | `src/actions/checkDependencies.ts` | 89.6 | 1 | 2 | 0% | 0.20 | 7.0 |
 | `src/actions/publishProject.ts` | 90.2 | 1 | 2 | 0% | 0.18 | 7.0 |
 | `src/actions/checkConfigFiles.ts` | 90.6 | 1 | 1 | 0% | 0.22 | 7.0 |
@@ -71,8 +71,8 @@
 | File | Score | Commits | Churn | Density | Fan-in | Trend |
 |:-----|:------|:--------|:------|:--------|:-------|:------|
 | `src/actions/documentBundleSizes.ts` | 53.1 | 49 | 1867 | 0.32 | 1 | stable |
-| `src/utilities/index.ts` | 46.9 | 60 | 1135 | 0.23 | 23 | stable |
 | `src/actions/documentDependencies.ts` | 45.0 | 36 | 1218 | 0.34 | 1 | stable |
+| `src/utilities/index.ts` | 44.9 | 60 | 1135 | 0.22 | 23 | stable |
 | `src/actions/checkConfigFiles.ts` | 37.8 | 54 | 589 | 0.22 | 1 | cooling |
 | `src/actions/documentUsage.ts` | 27.0 | 26 | 426 | 0.21 | 1 | accelerating |
 | `src/actions/documentOpening.ts` | 24.7 | 28 | 465 | 0.20 | 1 | accelerating |

@@ -5,12 +5,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 // ── Local Framework
 import { checkDependencies } from '@/actions/checkDependencies';
 import { useTemporaryProject } from '../support/temporaryProject';
-import { spawnCommand, spawnCommandForOutput } from '@/utilities';
+import { execCommandForErrorOutput, isConfirmedInTerminal, spawnCommand, spawnCommandForOutput } from '@/utilities';
 
 // ── Mocks ────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 vi.mock('@/utilities', async (importOriginal) => ({
     ...(await importOriginal<object>()),
+    isConfirmedInTerminal: vi.fn(() => Promise.resolve(false)),
+    execCommandForErrorOutput: vi.fn(() => Promise.resolve('')),
     spawnCommand: vi.fn(() => Promise.resolve()),
     spawnCommandForOutput: vi.fn(() => Promise.resolve('{}'))
 }));
@@ -19,6 +21,16 @@ vi.mock('npm-check-updates', () => ({ run: vi.fn(() => Promise.resolve()) }));
 // ── Constants ────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 const originalPlatform = process.platform;
+// What 'cargo update --dry-run' writes: the sources it read, then each crate that would change.
+const CARGO_DRY_RUN_REPORT = `    Updating crates.io index
+    Updating git repository \`https://github.com/dpuse/dpuse-reader-shared\`
+     Locking 4 packages to latest compatible versions
+    Updating dpuse-reader-shared v0.1.0 (https://github.com/dpuse/dpuse-reader-shared?branch=main#b68ef91b) -> #47029638
+      Adding slab v0.4.12
+    Removing once_cell v1.21.4
+    Updating serde v1.0.228 -> v1.0.230
+warning: not updating lockfile due to dry run
+`;
 
 // ── State ────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -30,6 +42,8 @@ beforeEach(() => {
     vi.mocked(spawnCommand).mockClear().mockResolvedValue();
     vi.mocked(spawnCommandForOutput).mockClear().mockResolvedValue('{}');
     vi.mocked(runNpmCheckUpdates).mockClear();
+    vi.mocked(isConfirmedInTerminal).mockClear().mockResolvedValue(false);
+    vi.mocked(execCommandForErrorOutput).mockClear().mockResolvedValue('');
     setPlatform('darwin');
 });
 
@@ -111,6 +125,55 @@ describe('checkDependencies', () => {
         await checkDependencies();
 
         expect(runNpmCheckUpdates).toHaveBeenCalledWith({ interactive: true, upgrade: true, dep: 'dev,prod,peer,optional', install: 'never' });
+    });
+
+    it('leaves Rust alone in a project without Rust code', async () => {
+        await project.writeFiles({ 'package.json': '{}' });
+
+        await checkDependencies();
+
+        expect(execCommandForErrorOutput).not.toHaveBeenCalled();
+        expect(isConfirmedInTerminal).not.toHaveBeenCalled();
+    });
+
+    it('lists the Rust crates Cargo would update, and updates them when the user agrees', async () => {
+        await project.writeFiles({ 'package.json': '{}', 'rust/Cargo.toml': '[workspace]' });
+        vi.mocked(execCommandForErrorOutput).mockResolvedValue(CARGO_DRY_RUN_REPORT);
+        vi.mocked(isConfirmedInTerminal).mockResolvedValue(true);
+
+        await checkDependencies();
+
+        expect(execCommandForErrorOutput).toHaveBeenCalledWith(expect.any(String), 'cargo', ['update', '--manifest-path', 'rust/Cargo.toml', '--dry-run']);
+        // The sources Cargo read are not crates, so they are not listed.
+        expect(console.log).toHaveBeenCalledWith(
+            [
+                '    Updating dpuse-reader-shared v0.1.0 (https://github.com/dpuse/dpuse-reader-shared?branch=main#b68ef91b) -> #47029638',
+                '      Adding slab v0.4.12',
+                '    Removing once_cell v1.21.4',
+                '    Updating serde v1.0.228 -> v1.0.230'
+            ].join('\n')
+        );
+        expect(spawnedCommands().at(-1)).toBe('cargo update --manifest-path rust/Cargo.toml');
+    });
+
+    it('leaves the Rust crates as they are when the user does not agree', async () => {
+        await project.writeFiles({ 'package.json': '{}', 'rust/Cargo.toml': '[workspace]' });
+        vi.mocked(execCommandForErrorOutput).mockResolvedValue(CARGO_DRY_RUN_REPORT);
+
+        await checkDependencies();
+
+        expect(isConfirmedInTerminal).toHaveBeenCalledOnce();
+        expect(spawnedCommands()).not.toContain('cargo update --manifest-path rust/Cargo.toml');
+    });
+
+    it('does not ask when every Rust crate is up to date', async () => {
+        await project.writeFiles({ 'package.json': '{}', 'rust/Cargo.toml': '[workspace]' });
+        vi.mocked(execCommandForErrorOutput).mockResolvedValue('    Updating crates.io index\n     Locking 0 packages to latest compatible versions\n');
+
+        await checkDependencies();
+
+        expect(isConfirmedInTerminal).not.toHaveBeenCalled();
+        expect(spawnedCommands()).not.toContain('cargo update --manifest-path rust/Cargo.toml');
     });
 
     it('exits when the npm-check-updates config cannot be read', async () => {

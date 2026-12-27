@@ -1,6 +1,7 @@
 // 'ℹ️|⚠️|❌|1️⃣|2️⃣|3️⃣|4️⃣|5️⃣|6️⃣|7️⃣|8️⃣|✅|▶️' icon search regex.
 
 // ── External Dependencies & Registrations
+import { createInterface } from 'node:readline/promises';
 import { promises as fs } from 'node:fs';
 import type { PackageJson } from 'type-fest';
 import path from 'node:path';
@@ -140,6 +141,24 @@ export async function execCommand(label: string | undefined, command_: string, a
     const { stdout, stderr } = await asyncExecFile(command_, arguments_, { maxBuffer: EXEC_OUTPUT_LIMIT });
     if (stdout.trim()) console.log(stdout.trim());
     if (stderr.trim()) console.error(stderr.trim());
+}
+
+// Resolves with what the command wrote to standard error, for commands such as 'cargo update' that report there.
+export async function execCommandForErrorOutput(label: string, command: string, arguments_: string[]): Promise<string> {
+    logStepHeader(`${label} - exec(${command} ${arguments_.join(' ')})`);
+    const { stderr } = await asyncExecFile(command, arguments_, { maxBuffer: EXEC_OUTPUT_LIMIT });
+    return stderr;
+}
+
+// Asks a yes or no question in the terminal. Only 'y' or 'yes' is a yes, so pressing Enter changes nothing.
+export async function isConfirmedInTerminal(question: string): Promise<boolean> {
+    const terminal = createInterface({ input: process.stdin, output: process.stdout });
+    try {
+        const answer = await terminal.question(`${question} (y/N) `);
+        return /^y(?:es)?$/iu.test(answer.trim());
+    } finally {
+        terminal.close();
+    }
 }
 
 export async function spawnCommand(label: string, command: string, arguments_: string[], isErrorIgnored = false, isShellUsed = false): Promise<void> {

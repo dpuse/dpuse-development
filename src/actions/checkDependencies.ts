@@ -5,7 +5,8 @@ import { run as runNpmCheckUpdates } from 'npm-check-updates';
 
 // ── Local Framework
 import { reportIgnoredAdvisories } from '@/actions/auditDependencies';
-import { logOperationHeader, logOperationSuccess, logStepHeader, readJSONFile, spawnCommand, writeJSONFile } from '@/utilities';
+import { execCommandForErrorOutput, isConfirmedInTerminal, logOperationHeader, logOperationSuccess, logStepHeader } from '@/utilities';
+import { readJSONFile, readTextFileOrNull, RUST_WORKSPACE_PATH, spawnCommand, writeJSONFile } from '@/utilities';
 
 // ── Types ────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -14,7 +15,8 @@ type AllowScripts = Record<string, boolean>;
 // ── Actions ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 /** Identifies outdated dependencies using npm outdated and npm-check-updates with option to automatically install
- *  latest versions. */
+ *  latest versions. In a project with Rust code, then lists the Rust crates Cargo would update and updates them when
+ *  the user agrees. */
 export async function checkDependencies(): Promise<void> {
     try {
         logOperationHeader('Check Dependencies');
@@ -72,6 +74,8 @@ export async function checkDependencies(): Promise<void> {
         // install scripts still awaiting review. Step 4 has already reported the audit.
         await spawnCommand('8️⃣  Confirm every install script is reviewed', 'npm', ['install', '--strict-allow-scripts', '--no-audit', '--no-fund']);
 
+        await updateRustCrates();
+
         logOperationSuccess('Dependencies checked');
     } catch (error) {
         console.error('❌  Error checking dependencies', error);
@@ -80,6 +84,30 @@ export async function checkDependencies(): Promise<void> {
 }
 
 // ── Helpers ──────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+// Rust crates are Cargo's to update, not npm's, so a project with Rust code has a step of its own. 'cargo update' makes
+// every update at once without asking, so the updates are listed first and made only when the user agrees, as
+// 'npm-check-updates' asks before it changes anything. Only 'Cargo.lock' changes, within the versions 'Cargo.toml' allows.
+async function updateRustCrates(): Promise<void> {
+    if ((await readTextFileOrNull(RUST_WORKSPACE_PATH)) === null) return;
+
+    const cargoArguments = ['update', '--manifest-path', RUST_WORKSPACE_PATH];
+    const report = await execCommandForErrorOutput("9️⃣  Check Rust crates using 'cargo update'", 'cargo', [...cargoArguments, '--dry-run']);
+    // Cargo also reports the sources it read, such as 'Updating crates.io index'. A crate that would change has a version.
+    const updateLines = report.split('\n').filter((line) => /^\s*(?:Adding|Downgrading|Removing|Updating) \S+ v\d/u.test(line));
+    if (updateLines.length === 0) {
+        console.log('Every Rust crate is up to date.');
+        return;
+    }
+    console.log(updateLines.join('\n'));
+
+    if (!(await isConfirmedInTerminal('Update the Rust crates listed?'))) {
+        logStepHeader('🔟  Rust crates left as they are');
+        return;
+    }
+    await spawnCommand('🔟  Update Rust crates', 'cargo', cargoArguments);
+    console.log("Rebuild the WebAssembly with 'npm run build:wasm' and run the tests before releasing.");
+}
 
 // Keys are 'name', 'name@version' or '@scope/name@version'. An '@' after the first character marks a pin; it and the version
 // are dropped so npm matches every installed version.
