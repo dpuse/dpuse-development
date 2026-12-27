@@ -1,7 +1,7 @@
 {
   "metadata": {
     "version": "0.14.0",
-    "generatedAt": "2026-12-27T10:11:36.923Z",
+    "generatedAt": "2026-12-27T12:48:48.564Z",
     "integration": "vite",
     "sources": false,
     "gzip": true,
@@ -22,7 +22,7 @@
       "type": "other",
       "format": "other",
       "uncompressed": 4566,
-      "gzip": 973,
+      "gzip": 972,
       "brotli": 0,
       "parent": "dist/dpuse-development.es.js"
     },
@@ -44,40 +44,40 @@
       "uncompressed": 653,
       "gzip": 180,
       "brotli": 0,
-      "parent": "dist/apiReference-CENn9-XM.js"
+      "parent": "dist/apiReference-DOMiXWcn.js"
     },
     {
       "kind": "chunk",
       "name": "[unassigned]",
       "type": "other",
       "format": "other",
-      "uncompressed": 3213,
+      "uncompressed": 3223,
       "gzip": 322,
       "brotli": 0,
-      "parent": "dist/utilities-0N30sDRe.js"
+      "parent": "dist/utilities-Dv-7TbDb.js"
     },
     {
       "kind": "asset",
-      "name": "dist/apiReference-CENn9-XM.js",
+      "name": "dist/apiReference-DOMiXWcn.js",
       "type": "script",
       "uncompressed": 8814,
-      "gzip": 3218,
+      "gzip": 3221,
       "brotli": 0
     },
     {
       "kind": "asset",
       "name": "dist/dpuse-development.es.js",
       "type": "script",
-      "uncompressed": 70472,
-      "gzip": 22785,
+      "uncompressed": 70572,
+      "gzip": 22828,
       "brotli": 0
     },
     {
       "kind": "asset",
-      "name": "dist/utilities-0N30sDRe.js",
+      "name": "dist/utilities-Dv-7TbDb.js",
       "type": "script",
-      "uncompressed": 34803,
-      "gzip": 8199,
+      "uncompressed": 34912,
+      "gzip": 8211,
       "brotli": 0
     },
     {
@@ -101,9 +101,9 @@
       "type": "script",
       "format": "esm",
       "uncompressed": 16899,
-      "gzip": 3718,
+      "gzip": 3719,
       "brotli": 0,
-      "parent": "dist/utilities-0N30sDRe.js"
+      "parent": "dist/utilities-Dv-7TbDb.js"
     },
     {
       "kind": "filesystem",
@@ -120,7 +120,7 @@
       "uncompressed": 5217,
       "gzip": 1458,
       "brotli": 0,
-      "parent": "dist/utilities-0N30sDRe.js"
+      "parent": "dist/utilities-Dv-7TbDb.js"
     },
     {
       "kind": "filesystem",
@@ -161,15 +161,15 @@
       "name": "src/actions/checkConfigFiles.ts",
       "type": "script",
       "format": "esm",
-      "uncompressed": 7133
+      "uncompressed": 7188
     },
     {
       "kind": "chunk",
       "name": "src/actions/checkConfigFiles.ts",
       "type": "script",
       "format": "esm",
-      "uncompressed": 3980,
-      "gzip": 1031,
+      "uncompressed": 4020,
+      "gzip": 1049,
       "brotli": 0,
       "parent": "dist/dpuse-development.es.js"
     },
@@ -399,15 +399,15 @@
       "name": "src/actions/publishProject.ts",
       "type": "script",
       "format": "esm",
-      "uncompressed": 2380
+      "uncompressed": 2508
     },
     {
       "kind": "chunk",
       "name": "src/actions/publishProject.ts",
       "type": "script",
       "format": "esm",
-      "uncompressed": 1157,
-      "gzip": 448,
+      "uncompressed": 1217,
+      "gzip": 474,
       "brotli": 0,
       "parent": "dist/dpuse-development.es.js"
     },
@@ -482,9 +482,9 @@
       "type": "script",
       "format": "esm",
       "uncompressed": 8161,
-      "gzip": 3038,
+      "gzip": 3041,
       "brotli": 0,
-      "parent": "dist/apiReference-CENn9-XM.js"
+      "parent": "dist/apiReference-DOMiXWcn.js"
     },
     {
       "kind": "filesystem",
@@ -508,17 +508,17 @@
       "name": "src/utilities/index.ts",
       "type": "script",
       "format": "esm",
-      "uncompressed": 15819
+      "uncompressed": 15928
     },
     {
       "kind": "chunk",
       "name": "src/utilities/index.ts",
       "type": "script",
       "format": "esm",
-      "uncompressed": 9474,
-      "gzip": 2701,
+      "uncompressed": 9573,
+      "gzip": 2712,
       "brotli": 0,
-      "parent": "dist/utilities-0N30sDRe.js"
+      "parent": "dist/utilities-Dv-7TbDb.js"
     },
     {
       "kind": "filesystem",
@@ -582,7 +582,7 @@
     },
     {
       "kind": "entrypoint",
-      "source": "dist/apiReference-CENn9-XM.js",
+      "source": "dist/apiReference-DOMiXWcn.js",
       "target": "src/utilities/apiReference.ts",
       "original": null
     }
