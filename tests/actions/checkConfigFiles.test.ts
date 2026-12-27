@@ -94,6 +94,14 @@ describe('checkConfigFiles', () => {
         expect(output).toContain("ℹ️  File 'vite.config.ts' is the same as 'vite.config.tool.ts'");
     });
 
+    it('treats the Vite configuration of the shared reader library, which builds a second entry, as its own', async () => {
+        await writeProject('dpuse-reader-shared');
+
+        await checkConfigFiles();
+
+        expect(collectConsoleOutput()).toContain("🔷 File 'vite.config.ts' is UNIQUE to this project");
+    });
+
     it('checks the Rust version file and the Rust Dependabot template for a project with Rust code', async () => {
         await writeProject('dpuse-connector-example');
         await project.writeFiles({ 'rust/Cargo.toml': '[workspace]\n' });

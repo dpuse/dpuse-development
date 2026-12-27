@@ -60,7 +60,10 @@ export async function registerModule(stepIcon: string, packageJSON: PackageJson,
         logStepHeader(`${stepIcon} Registration NOT required`);
     } else {
         logStepHeader(`${stepIcon} Register module`);
-        const moduleTypeName = configJSON.id.split('-').slice(2).join('-');
+        // A module's folder is its id without its type's prefix: 'file-previewer' for 'dpuse-tool-file-previewer'. A
+        // module whose id is the whole prefix keeps all but 'dpuse-': 'reader-shared' for 'dpuse-reader-shared'.
+        const typePrefix = `${moduleTypeConfig.idPrefix}-`;
+        const moduleTypeName = configJSON.id.startsWith(typePrefix) ? configJSON.id.slice(typePrefix.length) : configJSON.id.replace(/^dpuse-/u, '');
         await uploadModuleToR2(packageJSON, `dpuse-engine-eu/${moduleTypeConfig.uploadGroupName}/${moduleTypeName}`);
         await uploadModuleConfigToDO(configJSON); // This MUST follow 'uploadModuleToR2', otherwise the app will receive a message a new module is available and try to access it before it is uploaded to R2.
     }

@@ -65,6 +65,16 @@ describe('publishProject', () => {
         expect(uploadModuleToR2).toHaveBeenCalledWith(expect.objectContaining({ version: '1.0.0' }), 'dpuse-engine-eu/tools/file-previewer');
     });
 
+    it('publishes the shared reader library to npm and uploads it to DPUse under its whole name', async () => {
+        await project.writeFiles({ 'package.json': JSON.stringify({ version: '1.0.0' }), 'config.json': JSON.stringify({ id: 'dpuse-reader-shared' }) });
+
+        await publishProject();
+
+        expect(spawnedCommands()).toEqual(['npm publish --provenance']);
+        expect(uploadModuleToR2).toHaveBeenCalledWith(expect.objectContaining({ version: '1.0.0' }), 'dpuse-engine-eu/tools/reader-shared');
+        expect(uploadModuleConfigToDO).toHaveBeenCalledWith({ id: 'dpuse-reader-shared' });
+    });
+
     it('uploads a connector to DPUse without publishing it to npm', async () => {
         await project.writeFiles({ 'package.json': JSON.stringify({ version: '1.0.0' }), 'config.json': JSON.stringify({ id: 'dpuse-connector-dropbox' }) });
 

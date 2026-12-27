@@ -81,6 +81,9 @@ const MODULE_TYPE_CONFIGS: ModuleTypeConfig[] = [
     { idPrefix: 'dpuse-kb', typeId: 'kb', publishedTo: 'kb', uploadGroupName: undefined },
     { idPrefix: 'dpuse-presenter', typeId: 'presenter', publishedTo: 'dpuse', uploadGroupName: 'presenters' },
     { idPrefix: 'dpuse-cookbook', typeId: 'cookbook', publishedTo: 'dpuse', uploadGroupName: 'cookbooks' },
+    // What every parser shares. It is loaded once at run time, as a tool is, and installed from npm by the Rust parser
+    // tools.
+    { idPrefix: 'dpuse-reader-shared', typeId: 'tool', publishedTo: 'npm', uploadGroupName: 'tools' },
     { idPrefix: 'dpuse-resources', typeId: 'resources', publishedTo: 'sampleData', uploadGroupName: undefined },
     { idPrefix: 'dpuse-shared', typeId: 'shared', publishedTo: 'npm', uploadGroupName: undefined },
     { idPrefix: 'dpuse-tool', typeId: 'tool', publishedTo: 'dpuse', uploadGroupName: 'tools' },

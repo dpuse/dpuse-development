@@ -50,6 +50,7 @@ describe('resolveOwnerAndRepository', () => {
 describe('getModuleTypeConfig', () => {
     it.each([
         ['dpuse-connector-dropbox', 'connector', 'dpuse'],
+        ['dpuse-reader-shared', 'tool', 'npm'],
         ['dpuse-shared', 'shared', 'npm'],
         ['dpuse-tool-d3-visualiser', 'tool', 'dpuse'],
         ['eslint-config-dpuse', 'eslint', 'npm'],

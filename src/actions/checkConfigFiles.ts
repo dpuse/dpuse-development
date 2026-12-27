@@ -115,7 +115,8 @@ async function checkViteConfig(moduleTypeConfig: ModuleTypeConfig, moduleDirecto
     // The sample data is published as files, so it has nothing to bundle.
     if (['eslint', 'github', 'kb', 'resources'].includes(moduleTypeConfig.typeId)) {
         console.info("ℹ️  File 'vite.config.ts' is NOT required by this project");
-    } else if (['app', 'api', 'development', 'engine'].includes(moduleTypeConfig.typeId)) {
+    } else if (['app', 'api', 'development', 'engine'].includes(moduleTypeConfig.typeId) || moduleTypeConfig.idPrefix === 'dpuse-reader-shared') {
+        // The shared reader library is a tool that also builds the wrapper the Rust parser tools install from npm.
         console.info("🔷 File 'vite.config.ts' is UNIQUE to this project");
     } else {
         let viteConfigTemplates: string[];
