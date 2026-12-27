@@ -1,5 +1,7 @@
-# Pins the Rust version and the WebAssembly target, for local builds and CI alike. 'rustup' installs both on the first build.
+# Pins the Rust version, the WebAssembly target, and the linter and formatter, for local builds and CI alike. 'rustup'
+# installs them all on the first build.
 [toolchain]
 channel = "1.98.1"
+components = ["clippy", "rustfmt"]
 profile = "minimal"
 targets = ["wasm32-unknown-unknown"]

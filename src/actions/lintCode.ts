@@ -2,11 +2,12 @@
 import type { PackageJson } from 'type-fest';
 
 // ── Local Framework
-import { logOperationHeader, logOperationSuccess, readJSONFile, spawnCommand } from '@/utilities';
+import { logOperationHeader, logOperationSuccess, readJSONFile, readTextFileOrNull, RUST_WORKSPACE_PATH, spawnCommand } from '@/utilities';
 
 // ── Actions ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-/** Uses eslint to check the code for potential errors and enforces coding style rules, then type-checks the project. */
+/** Uses eslint to check the code for potential errors and enforces coding style rules, then type-checks the project.
+ *  In a project with Rust code, then checks the Rust with Clippy. */
 export async function lintCode(): Promise<void> {
     try {
         logOperationHeader('Lint Code');
@@ -21,6 +22,12 @@ export async function lintCode(): Promise<void> {
             await spawnCommand('2️⃣  Type-check', 'tsc', ['--noEmit', '-p', 'tsconfig.json']);
         } else {
             await spawnCommand('2️⃣  Type-check', 'vue-tsc', ['--build']);
+        }
+
+        // Clippy is Rust's linter. Its warnings are shown without failing the run, as ESLint's are. '--locked' stops it
+        // changing 'Cargo.lock', which only the dependency check updates.
+        if ((await readTextFileOrNull(RUST_WORKSPACE_PATH)) !== null) {
+            await spawnCommand('3️⃣  Lint Rust', 'cargo', ['clippy', '--manifest-path', RUST_WORKSPACE_PATH, '--workspace', '--all-targets', '--locked']);
         }
 
         logOperationSuccess('Code linted and type-checked');

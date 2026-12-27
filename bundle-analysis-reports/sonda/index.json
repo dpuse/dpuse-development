@@ -1,7 +1,7 @@
 {
   "metadata": {
     "version": "0.14.0",
-    "generatedAt": "2026-12-27T17:24:31.728Z",
+    "generatedAt": "2026-12-27T17:46:15.771Z",
     "integration": "vite",
     "sources": false,
     "gzip": true,
@@ -21,8 +21,8 @@
       "name": "[unassigned]",
       "type": "other",
       "format": "other",
-      "uncompressed": 4590,
-      "gzip": 976,
+      "uncompressed": 4663,
+      "gzip": 977,
       "brotli": 0,
       "parent": "dist/dpuse-development.es.js"
     },
@@ -68,8 +68,8 @@
       "kind": "asset",
       "name": "dist/dpuse-development.es.js",
       "type": "script",
-      "uncompressed": 71248,
-      "gzip": 23052,
+      "uncompressed": 71875,
+      "gzip": 23213,
       "brotli": 0
     },
     {
@@ -135,7 +135,7 @@
       "type": "script",
       "format": "esm",
       "uncompressed": 2922,
-      "gzip": 981,
+      "gzip": 975,
       "brotli": 0,
       "parent": "dist/dpuse-development.es.js"
     },
@@ -152,7 +152,7 @@
       "type": "script",
       "format": "esm",
       "uncompressed": 418,
-      "gzip": 234,
+      "gzip": 233,
       "brotli": 0,
       "parent": "dist/dpuse-development.es.js"
     },
@@ -168,8 +168,8 @@
       "name": "src/actions/checkConfigFiles.ts",
       "type": "script",
       "format": "esm",
-      "uncompressed": 4024,
-      "gzip": 1049,
+      "uncompressed": 4020,
+      "gzip": 1043,
       "brotli": 0,
       "parent": "dist/dpuse-development.es.js"
     },
@@ -186,7 +186,7 @@
       "type": "script",
       "format": "esm",
       "uncompressed": 3383,
-      "gzip": 1106,
+      "gzip": 1100,
       "brotli": 0,
       "parent": "dist/dpuse-development.es.js"
     },
@@ -220,7 +220,7 @@
       "type": "script",
       "format": "esm",
       "uncompressed": 1833,
-      "gzip": 599,
+      "gzip": 596,
       "brotli": 0,
       "parent": "dist/dpuse-development.es.js"
     },
@@ -253,8 +253,8 @@
       "name": "src/actions/documentBundleSizes.ts",
       "type": "script",
       "format": "esm",
-      "uncompressed": 8570,
-      "gzip": 2805,
+      "uncompressed": 8574,
+      "gzip": 2787,
       "brotli": 0,
       "parent": "dist/dpuse-development.es.js"
     },
@@ -271,7 +271,7 @@
       "type": "script",
       "format": "esm",
       "uncompressed": 1643,
-      "gzip": 675,
+      "gzip": 670,
       "brotli": 0,
       "parent": "dist/dpuse-development.es.js"
     },
@@ -288,7 +288,7 @@
       "type": "script",
       "format": "esm",
       "uncompressed": 15036,
-      "gzip": 4103,
+      "gzip": 4075,
       "brotli": 0,
       "parent": "dist/dpuse-development.es.js"
     },
@@ -305,7 +305,7 @@
       "type": "script",
       "format": "esm",
       "uncompressed": 3194,
-      "gzip": 1191,
+      "gzip": 1184,
       "brotli": 0,
       "parent": "dist/dpuse-development.es.js"
     },
@@ -322,7 +322,7 @@
       "type": "script",
       "format": "esm",
       "uncompressed": 667,
-      "gzip": 343,
+      "gzip": 342,
       "brotli": 0,
       "parent": "dist/dpuse-development.es.js"
     },
@@ -339,7 +339,7 @@
       "type": "script",
       "format": "esm",
       "uncompressed": 10249,
-      "gzip": 3092,
+      "gzip": 3074,
       "brotli": 0,
       "parent": "dist/dpuse-development.es.js"
     },
@@ -356,7 +356,7 @@
       "type": "script",
       "format": "esm",
       "uncompressed": 4339,
-      "gzip": 1590,
+      "gzip": 1581,
       "brotli": 0,
       "parent": "dist/dpuse-development.es.js"
     },
@@ -372,8 +372,25 @@
       "name": "src/actions/formatCode.ts",
       "type": "script",
       "format": "esm",
-      "uncompressed": 403,
-      "gzip": 227,
+      "uncompressed": 409,
+      "gzip": 229,
+      "brotli": 0,
+      "parent": "dist/dpuse-development.es.js"
+    },
+    {
+      "kind": "filesystem",
+      "name": "src/actions/formatRustCode.ts",
+      "type": "script",
+      "format": "esm",
+      "uncompressed": 791
+    },
+    {
+      "kind": "chunk",
+      "name": "src/actions/formatRustCode.ts",
+      "type": "script",
+      "format": "esm",
+      "uncompressed": 389,
+      "gzip": 222,
       "brotli": 0,
       "parent": "dist/dpuse-development.es.js"
     },
@@ -382,15 +399,15 @@
       "name": "src/actions/lintCode.ts",
       "type": "script",
       "format": "esm",
-      "uncompressed": 810
+      "uncompressed": 1164
     },
     {
       "kind": "chunk",
       "name": "src/actions/lintCode.ts",
       "type": "script",
       "format": "esm",
-      "uncompressed": 433,
-      "gzip": 234,
+      "uncompressed": 592,
+      "gzip": 298,
       "brotli": 0,
       "parent": "dist/dpuse-development.es.js"
     },
@@ -407,7 +424,7 @@
       "type": "script",
       "format": "esm",
       "uncompressed": 1217,
-      "gzip": 474,
+      "gzip": 472,
       "brotli": 0,
       "parent": "dist/dpuse-development.es.js"
     },
@@ -424,7 +441,7 @@
       "type": "script",
       "format": "esm",
       "uncompressed": 839,
-      "gzip": 366,
+      "gzip": 364,
       "brotli": 0,
       "parent": "dist/dpuse-development.es.js"
     },
@@ -441,7 +458,7 @@
       "type": "script",
       "format": "esm",
       "uncompressed": 838,
-      "gzip": 386,
+      "gzip": 385,
       "brotli": 0,
       "parent": "dist/dpuse-development.es.js"
     },
@@ -458,7 +475,7 @@
       "type": "script",
       "format": "esm",
       "uncompressed": 379,
-      "gzip": 212,
+      "gzip": 211,
       "brotli": 0,
       "parent": "dist/dpuse-development.es.js"
     },
@@ -467,7 +484,7 @@
       "name": "src/index.ts",
       "type": "script",
       "format": "esm",
-      "uncompressed": 650
+      "uncompressed": 709
     },
     {
       "kind": "filesystem",
@@ -499,7 +516,7 @@
       "type": "script",
       "format": "esm",
       "uncompressed": 2289,
-      "gzip": 874,
+      "gzip": 867,
       "brotli": 0,
       "parent": "dist/dpuse-development.es.js"
     },
@@ -533,7 +550,7 @@
       "type": "script",
       "format": "esm",
       "uncompressed": 3554,
-      "gzip": 1258,
+      "gzip": 1251,
       "brotli": 0,
       "parent": "dist/dpuse-development.es.js"
     },

@@ -67,17 +67,18 @@ Every release is listed on the [Releases](https://github.com/dpuse/dpuse-develop
 
 Each DPUse project has the same `scripts` in its `package.json`, and each script calls one action exported by this package. The actions read the project's `package.json` and `config.json` to decide what to do, so every project calls them the same way.
 
-| Script             | Action                  | What it does                                                                                                                                                        |
-| :----------------- | :---------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `npm run build`    | `buildProject`          | Bundles the project with Vite, first building its WebAssembly where the project has a `build:wasm` script.                                                          |
-| `npm run lint`     | `lintCode`              | Runs ESLint, then type-checks the whole project with `tsc`, or `vue-tsc` in a Vue project.                                                                          |
-| `npm test`         | `testProject`           | Runs the unit tests with Vitest and, where asked for and set up, the end-to-end tests with Playwright.                                                              |
-| `npm run format`   | `formatCode`            | Formats the project with Prettier.                                                                                                                                  |
-| `npm run audit`    | `auditDependencies`     | Runs `npm audit`. Fails on any vulnerability in a shipped dependency, and on a high or critical one in a development dependency.                                    |
-| `npm run check`    | `checkProject`          | Compares the project's configuration files with the templates this package ships, then walks through updating its dependencies.                                     |
-| `npm run document` | `documentProject`       | Rewrites the generated sections of the README, and `API_REFERENCE.md` where the project has one.                                                                    |
-| `npm run sync`     | `syncProjectWithGitHub` | Checks that `main` is checked out, increases the version, updates `config.json`, then commits and pushes.                                                           |
-| `npm run release`  | `triggerGitHubRelease`  | Runs build, document and sync, then creates a GitHub release. The release starts the publish workflow, which waits for CI to pass before it calls `publishProject`. |
+| Script               | Action                  | What it does                                                                                                                                                        |
+| :------------------- | :---------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `npm run build`      | `buildProject`          | Bundles the project with Vite, first building its WebAssembly where the project has a `build:wasm` script.                                                          |
+| `npm run lint`       | `lintCode`              | Runs ESLint, then type-checks the whole project with `tsc`, or `vue-tsc` in a Vue project. A project with a `rust` folder is then checked with Clippy.              |
+| `npm test`           | `testProject`           | Runs the unit tests with Vitest and, where asked for and set up, the end-to-end tests with Playwright.                                                              |
+| `npm run format`     | `formatCode`            | Formats the project with Prettier.                                                                                                                                  |
+| `npm run formatRust` | `formatRustCode`        | Formats the project's Rust code with rustfmt, in a project that has a `rust` folder.                                                                                |
+| `npm run audit`      | `auditDependencies`     | Runs `npm audit`. Fails on any vulnerability in a shipped dependency, and on a high or critical one in a development dependency.                                    |
+| `npm run check`      | `checkProject`          | Compares the project's configuration files with the templates this package ships, then walks through updating its dependencies.                                     |
+| `npm run document`   | `documentProject`       | Rewrites the generated sections of the README, and `API_REFERENCE.md` where the project has one.                                                                    |
+| `npm run sync`       | `syncProjectWithGitHub` | Checks that `main` is checked out, increases the version, updates `config.json`, then commits and pushes.                                                           |
+| `npm run release`    | `triggerGitHubRelease`  | Runs build, document and sync, then creates a GitHub release. The release starts the publish workflow, which waits for CI to pass before it calls `publishProject`. |
 
 ### Module Types
 
@@ -147,11 +148,11 @@ _Note: Sonda's Vite reports currently exclude CSS files, since Vite does not gen
 
 | Chunk/Module/File                                                     | Composition                                                                                   |
 | :-------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------- |
-| **All 4 files**                                                       | 116.1&nbsp;kB&nbsp;·&nbsp;gzip&nbsp;35.3&nbsp;kB                                              |
-| **dist/dpuse-development.es.js**                                      | 69.6&nbsp;kB&nbsp;·&nbsp;gzip&nbsp;22.5&nbsp;kB&nbsp;·&nbsp;59.9%&nbsp;of&nbsp;the&nbsp;build |
-| &nbsp;&nbsp;&nbsp;&nbsp;src → documentDependencies.ts + 21 more       | `███████████████████░`&nbsp;93.6%&nbsp;·&nbsp;65.1&nbsp;kB                                    |
-| &nbsp;&nbsp;&nbsp;&nbsp;(bundler output, whitespace & JSON)           | `█░░░░░░░░░░░░░░░░░░░`&nbsp;6.4%&nbsp;·&nbsp;4.5&nbsp;kB                                      |
-| **dist/utilities-DTR94yK\_.js**                                       | 34.5&nbsp;kB&nbsp;·&nbsp;gzip&nbsp;8.2&nbsp;kB&nbsp;·&nbsp;29.7%&nbsp;of&nbsp;the&nbsp;build  |
+| **All 4 files**                                                       | 116.7&nbsp;kB&nbsp;·&nbsp;gzip&nbsp;35.5&nbsp;kB                                              |
+| **dist/dpuse-development.es.js**                                      | 70.2&nbsp;kB&nbsp;·&nbsp;gzip&nbsp;22.7&nbsp;kB&nbsp;·&nbsp;60.1%&nbsp;of&nbsp;the&nbsp;build |
+| &nbsp;&nbsp;&nbsp;&nbsp;src → documentDependencies.ts + 22 more       | `███████████████████░`&nbsp;93.5%&nbsp;·&nbsp;65.6&nbsp;kB                                    |
+| &nbsp;&nbsp;&nbsp;&nbsp;(bundler output, whitespace & JSON)           | `█░░░░░░░░░░░░░░░░░░░`&nbsp;6.5%&nbsp;·&nbsp;4.6&nbsp;kB                                      |
+| **dist/utilities-DTR94yK\_.js**                                       | 34.5&nbsp;kB&nbsp;·&nbsp;gzip&nbsp;8.2&nbsp;kB&nbsp;·&nbsp;29.6%&nbsp;of&nbsp;the&nbsp;build  |
 | &nbsp;&nbsp;&nbsp;&nbsp;@dpuse/dpuse-shared → dist/dpuse-shared.es.js | `██████████░░░░░░░░░░`&nbsp;47.8%&nbsp;·&nbsp;16.5&nbsp;kB                                    |
 | &nbsp;&nbsp;&nbsp;&nbsp;src → index.ts                                | `██████░░░░░░░░░░░░░░`&nbsp;28.0%&nbsp;·&nbsp;9.7&nbsp;kB                                     |
 | &nbsp;&nbsp;&nbsp;&nbsp;valibot → dist/index.mjs                      | `███░░░░░░░░░░░░░░░░░`&nbsp;14.8%&nbsp;·&nbsp;5.1&nbsp;kB                                     |

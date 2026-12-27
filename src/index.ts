@@ -7,6 +7,7 @@ export { checkProject } from './actions/checkProject';
 export { documentProject } from './actions/documentProject';
 
 export { formatCode } from './actions/formatCode';
+export { formatRustCode } from './actions/formatRustCode';
 
 export { lintCode } from './actions/lintCode';
 

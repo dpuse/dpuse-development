@@ -43,6 +43,14 @@ describe('lintCode', () => {
         expect(spawnedCommands()).toEqual(['eslint .', 'vue-tsc --build']);
     });
 
+    it('checks the Rust with Clippy in a project with Rust code, without changing its lock file', async () => {
+        await project.writeFiles({ 'package.json': '{}', 'rust/Cargo.toml': '[workspace]' });
+
+        await lintCode();
+
+        expect(spawnedCommands()).toEqual(['eslint .', 'tsc --noEmit -p tsconfig.json', 'cargo clippy --manifest-path rust/Cargo.toml --workspace --all-targets --locked']);
+    });
+
     it('exits without type-checking when linting fails', async () => {
         await project.writeFiles({ 'package.json': '{}' });
         vi.mocked(spawnCommand).mockRejectedValueOnce(new Error('lint failed'));

@@ -21,19 +21,19 @@
 
 | Metric | Value |
 |:-------|------:|
-| Total LOC | 4322 |
+| Total LOC | 4354 |
 | Avg Cyclomatic | 3.1 |
 | P90 Cyclomatic | 7 |
-| Cyclomatic units | Functions: 358, module scopes: 0, templates: 0 |
+| Cyclomatic units | Functions: 359, module scopes: 0, templates: 0 |
 | Dead Files | 0.0% |
 | Dead Exports | 0.0% |
-| Maintainability (avg) | 91.7 |
+| Maintainability (avg) | 91.9 |
 | Hotspots (since 12 months) | 1 |
 | Circular Deps | 0 |
 | Unused Deps | 0 |
 
 
-### File Health Scores (26 files)
+### File Health Scores (27 files)
 
 | File | Maintainability | Fan-in | Fan-out | Dead Code | Density | Risk |
 |:-----|:---------------|:-------|:--------|:----------|:--------|:-----|
@@ -46,7 +46,7 @@
 | `src/actions/documentUsage.ts` | 90.9 | 1 | 1 | 0% | 0.21 | 10.0 |
 | `src/actions/auditDependencies.ts` | 90.3 | 2 | 1 | 0% | 0.23 | 9.0 |
 | `src/vite.ts` | 91.3 | 1 | 0 | 0% | 0.29 | 8.3 |
-| `src/utilities/index.ts` | 93.4 | 23 | 0 | 0% | 0.22 | 8.0 |
+| `src/utilities/index.ts` | 93.4 | 24 | 0 | 0% | 0.22 | 8.0 |
 | `src/actions/checkDependencies.ts` | 89.6 | 1 | 2 | 0% | 0.20 | 7.0 |
 | `src/actions/publishProject.ts` | 90.2 | 1 | 2 | 0% | 0.18 | 7.0 |
 | `src/actions/checkConfigFiles.ts` | 90.6 | 1 | 1 | 0% | 0.22 | 7.0 |
@@ -54,46 +54,47 @@
 | `src/actions/testProject.ts` | 93.6 | 1 | 1 | 0% | 0.12 | 7.0 |
 | `src/actions/documentProject.ts` | 87.5 | 1 | 9 | 0% | 0.11 | 6.0 |
 | `src/actions/syncProjectWithGitHub.ts` | 93.7 | 1 | 1 | 0% | 0.13 | 6.0 |
+| `src/actions/lintCode.ts` | 94.2 | 1 | 1 | 0% | 0.13 | 5.0 |
 | `src/utilities/cloudflare.ts` | 91.8 | 1 | 1 | 0% | 0.18 | 4.0 |
-| `src/actions/lintCode.ts` | 94.7 | 1 | 1 | 0% | 0.13 | 4.0 |
 | `src/actions/buildProject.ts` | 94.3 | 1 | 1 | 0% | 0.14 | 3.0 |
 | `src/actions/documentActions.ts` | 95.4 | 1 | 1 | 0% | 0.06 | 3.0 |
+| `src/actions/formatRustCode.ts` | 95.4 | 1 | 1 | 0% | 0.13 | 3.0 |
 | `src/actions/triggerGitHubRelease.ts` | 95.4 | 1 | 1 | 0% | 0.12 | 3.0 |
 | `src/actions/documentApiReference.ts` | 94.4 | 1 | 2 | 0% | 0.08 | 2.0 |
 | `src/actions/formatCode.ts` | 94.8 | 1 | 1 | 0% | 0.16 | 2.0 |
 | `vite.config.ts` | 99.4 | 0 | 0 | 0% | 0.02 | 2.0 |
 | `src/actions/checkProject.ts` | 95.0 | 1 | 2 | 0% | 0.08 | 1.0 |
 
-**Average maintainability index:** 91.7/100
+**Average maintainability index:** 91.9/100
 
 ### Hotspots (24 files, since 12 months)
 
 | File | Score | Commits | Churn | Density | Fan-in | Trend |
 |:-----|:------|:--------|:------|:--------|:-------|:------|
-| `src/actions/documentBundleSizes.ts` | 53.1 | 49 | 1867 | 0.32 | 1 | stable |
-| `src/actions/documentDependencies.ts` | 45.0 | 36 | 1218 | 0.34 | 1 | stable |
-| `src/utilities/index.ts` | 44.9 | 60 | 1135 | 0.22 | 23 | stable |
-| `src/actions/checkConfigFiles.ts` | 37.8 | 54 | 589 | 0.22 | 1 | cooling |
-| `src/actions/documentUsage.ts` | 27.0 | 26 | 426 | 0.21 | 1 | accelerating |
-| `src/actions/documentOpening.ts` | 24.7 | 28 | 465 | 0.20 | 1 | accelerating |
-| `src/actions/documentQualitySecurity.ts` | 17.4 | 16 | 873 | 0.20 | 1 | stable |
-| `src/utilities/cloudflare.ts` | 15.5 | 22 | 383 | 0.18 | 1 | stable |
-| `src/actions/checkDependencies.ts` | 14.5 | 20 | 256 | 0.20 | 1 | stable |
-| `src/actions/publishProject.ts` | 13.3 | 13 | 134 | 0.18 | 1 | cooling |
-| `src/actions/auditDependencies.ts` | 12.1 | 13 | 255 | 0.23 | 2 | accelerating |
-| `src/utilities/apiReference.ts` | 10.6 | 4 | 413 | 0.49 | 1 | cooling |
-| `src/vite.ts` | 6.9 | 4 | 219 | 0.29 | 1 | accelerating |
-| `src/utilities/rustCrates.ts` | 6.8 | 5 | 232 | 0.24 | 1 | stable |
-| `src/actions/documentContributingLicense.ts` | 6.1 | 6 | 139 | 0.17 | 1 | accelerating |
-| `src/actions/formatCode.ts` | 5.5 | 9 | 44 | 0.16 | 1 | stable |
-| `src/actions/documentApiReference.ts` | 4.5 | 13 | 772 | 0.08 | 1 | cooling |
-| `src/actions/documentProject.ts` | 3.8 | 7 | 96 | 0.11 | 1 | cooling |
-| `src/actions/syncProjectWithGitHub.ts` | 3.7 | 5 | 88 | 0.13 | 1 | stable |
-| `src/actions/lintCode.ts` | 3.1 | 7 | 49 | 0.13 | 1 | stable |
-| `src/actions/documentActions.ts` | 2.0 | 10 | 102 | 0.06 | 1 | stable |
-| `vite.config.ts` | 1.9 | 26 | 139 | 0.02 | 0 | stable |
+| `src/actions/documentBundleSizes.ts` | 50.9 | 49 | 1867 | 0.32 | 1 | stable |
+| `src/utilities/index.ts` | 44.9 | 61 | 1154 | 0.22 | 24 | stable |
+| `src/actions/documentDependencies.ts` | 43.2 | 36 | 1218 | 0.34 | 1 | stable |
+| `src/actions/checkConfigFiles.ts` | 36.2 | 54 | 589 | 0.22 | 1 | cooling |
+| `src/actions/documentUsage.ts` | 25.9 | 26 | 426 | 0.21 | 1 | accelerating |
+| `src/actions/documentOpening.ts` | 23.7 | 28 | 465 | 0.20 | 1 | accelerating |
+| `src/actions/documentQualitySecurity.ts` | 16.6 | 16 | 873 | 0.20 | 1 | stable |
+| `src/actions/checkDependencies.ts` | 15.6 | 21 | 288 | 0.20 | 1 | stable |
+| `src/utilities/cloudflare.ts` | 14.9 | 22 | 383 | 0.18 | 1 | stable |
+| `src/actions/publishProject.ts` | 12.8 | 13 | 134 | 0.18 | 1 | cooling |
+| `src/actions/auditDependencies.ts` | 11.6 | 13 | 255 | 0.23 | 2 | accelerating |
+| `src/utilities/apiReference.ts` | 10.1 | 4 | 413 | 0.49 | 1 | cooling |
+| `src/vite.ts` | 6.7 | 4 | 219 | 0.29 | 1 | accelerating |
+| `src/utilities/rustCrates.ts` | 6.5 | 5 | 232 | 0.24 | 1 | stable |
+| `src/actions/documentContributingLicense.ts` | 5.8 | 6 | 139 | 0.17 | 1 | accelerating |
+| `src/actions/formatCode.ts` | 5.3 | 9 | 44 | 0.16 | 1 | stable |
+| `src/actions/documentApiReference.ts` | 4.3 | 13 | 772 | 0.08 | 1 | cooling |
+| `src/actions/documentProject.ts` | 3.7 | 7 | 96 | 0.11 | 1 | cooling |
+| `src/actions/syncProjectWithGitHub.ts` | 3.6 | 5 | 88 | 0.13 | 1 | stable |
+| `src/actions/lintCode.ts` | 3.0 | 7 | 49 | 0.13 | 1 | stable |
+| `vite.config.ts` | 2.0 | 27 | 140 | 0.02 | 0 | stable |
+| `src/actions/documentActions.ts` | 1.9 | 10 | 102 | 0.06 | 1 | stable |
 | `src/actions/buildProject.ts` | 1.8 | 3 | 56 | 0.14 | 1 | cooling |
-| `src/actions/testProject.ts` | 1.7 | 3 | 70 | 0.12 | 1 | cooling |
+| `src/actions/testProject.ts` | 1.6 | 3 | 70 | 0.12 | 1 | cooling |
 
 *2 files excluded (< 3 commits)*
 
@@ -104,9 +105,9 @@
 | `src/actions/formatCode.ts` | `src/actions/lintCode.ts` | 75% | 6 | 9 | 7 | **strong** |
 | `src/actions/auditDependencies.ts` | `src/actions/formatCode.ts` | 55% | 6 | 13 | 9 | **strong** |
 | `src/actions/auditDependencies.ts` | `src/actions/lintCode.ts` | 50% | 5 | 13 | 7 | **strong** |
-| `src/actions/checkDependencies.ts` | `src/actions/formatCode.ts` | 48% | 7 | 20 | 9 |  |
+| `src/actions/checkDependencies.ts` | `src/actions/formatCode.ts` | 47% | 7 | 21 | 9 |  |
 | `src/actions/documentContributingLicense.ts` | `src/actions/documentQualitySecurity.ts` | 45% | 5 | 6 | 16 |  |
-| `src/actions/checkDependencies.ts` | `src/actions/lintCode.ts` | 44% | 6 | 20 | 7 |  |
+| `src/actions/checkDependencies.ts` | `src/actions/lintCode.ts` | 43% | 6 | 21 | 7 |  |
 | `src/actions/documentOpening.ts` | `src/actions/documentUsage.ts` | 37% | 10 | 28 | 26 |  |
 | `src/actions/documentDependencies.ts` | `src/actions/formatCode.ts` | 36% | 8 | 36 | 9 |  |
 | `src/actions/auditDependencies.ts` | `src/actions/documentDependencies.ts` | 33% | 8 | 13 | 36 |  |

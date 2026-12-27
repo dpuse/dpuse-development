@@ -16,8 +16,10 @@ Every export, grouped by import path. This file is updated each time `npm run do
     > Regenerates every generated section of the README, in the order they appear, then the API reference where the project keeps one.
 - **`formatCode`**`()`
     > Uses prettier to enforce formatting style rules.
+- **`formatRustCode`**`()`
+    > Uses rustfmt to enforce formatting style rules on a project's Rust code. Apart from 'formatCode', so the Rust is only reformatted when asked for.
 - **`lintCode`**`()`
-    > Uses eslint to check the code for potential errors and enforces coding style rules, then type-checks the project.
+    > Uses eslint to check the code for potential errors and enforces coding style rules, then type-checks the project. In a project with Rust code, then checks the Rust with Clippy.
 - **`publishProject`**`()`
     > Publishes the project to npm, uploads it to DPUse, or both, as its module type requires. Run by the 'publish.yml' workflow.
 - **`resolveSampleDataContentType`**`(key: string)`
