@@ -87,7 +87,7 @@
 | `src/actions/documentContributingLicense.ts` | 6.1 | 6 | 139 | 0.17 | 1 | accelerating |
 | `src/actions/formatCode.ts` | 5.5 | 9 | 44 | 0.16 | 1 | stable |
 | `src/actions/documentApiReference.ts` | 4.5 | 13 | 772 | 0.08 | 1 | cooling |
-| `src/actions/documentProject.ts` | 3.9 | 7 | 96 | 0.11 | 1 | cooling |
+| `src/actions/documentProject.ts` | 3.8 | 7 | 96 | 0.11 | 1 | cooling |
 | `src/actions/syncProjectWithGitHub.ts` | 3.7 | 5 | 88 | 0.13 | 1 | stable |
 | `src/actions/lintCode.ts` | 3.1 | 7 | 49 | 0.13 | 1 | stable |
 | `src/actions/documentActions.ts` | 2.0 | 10 | 102 | 0.06 | 1 | stable |
