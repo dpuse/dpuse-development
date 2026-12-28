@@ -1,7 +1,7 @@
 {
   "metadata": {
-    "version": "0.14.0",
-    "generatedAt": "2026-12-27T17:46:15.771Z",
+    "version": "0.15.0",
+    "generatedAt": "2026-12-28T10:07:01.097Z",
     "integration": "vite",
     "sources": false,
     "gzip": true,
@@ -22,7 +22,7 @@
       "type": "other",
       "format": "other",
       "uncompressed": 4663,
-      "gzip": 977,
+      "gzip": 976,
       "brotli": 0,
       "parent": "dist/dpuse-development.es.js"
     },
@@ -42,26 +42,26 @@
       "type": "other",
       "format": "other",
       "uncompressed": 653,
-      "gzip": 181,
+      "gzip": 180,
       "brotli": 0,
-      "parent": "dist/apiReference-P80h5BXe.js"
+      "parent": "dist/apiReference-CjFjNERO.js"
     },
     {
       "kind": "chunk",
       "name": "[unassigned]",
       "type": "other",
       "format": "other",
-      "uncompressed": 3323,
-      "gzip": 355,
+      "uncompressed": 3336,
+      "gzip": 356,
       "brotli": 0,
-      "parent": "dist/utilities-DTR94yK_.js"
+      "parent": "dist/utilities-CvmwLGY-.js"
     },
     {
       "kind": "asset",
-      "name": "dist/apiReference-P80h5BXe.js",
+      "name": "dist/apiReference-CjFjNERO.js",
       "type": "script",
       "uncompressed": 8814,
-      "gzip": 3222,
+      "gzip": 3220,
       "brotli": 0
     },
     {
@@ -69,15 +69,15 @@
       "name": "dist/dpuse-development.es.js",
       "type": "script",
       "uncompressed": 71875,
-      "gzip": 23213,
+      "gzip": 23212,
       "brotli": 0
     },
     {
       "kind": "asset",
-      "name": "dist/utilities-DTR94yK_.js",
+      "name": "dist/utilities-CvmwLGY-.js",
       "type": "script",
-      "uncompressed": 35343,
-      "gzip": 8360,
+      "uncompressed": 35736,
+      "gzip": 8468,
       "brotli": 0
     },
     {
@@ -93,17 +93,17 @@
       "name": "node_modules/@dpuse/dpuse-shared/dist/dpuse-shared.es.js",
       "type": "script",
       "format": "esm",
-      "uncompressed": 84550
+      "uncompressed": 88382
     },
     {
       "kind": "chunk",
       "name": "node_modules/@dpuse/dpuse-shared/dist/dpuse-shared.es.js",
       "type": "script",
       "format": "esm",
-      "uncompressed": 16899,
-      "gzip": 3729,
+      "uncompressed": 17277,
+      "gzip": 3830,
       "brotli": 0,
-      "parent": "dist/utilities-DTR94yK_.js"
+      "parent": "dist/utilities-CvmwLGY-.js"
     },
     {
       "kind": "filesystem",
@@ -118,9 +118,9 @@
       "type": "script",
       "format": "esm",
       "uncompressed": 5220,
-      "gzip": 1463,
+      "gzip": 1465,
       "brotli": 0,
-      "parent": "dist/utilities-DTR94yK_.js"
+      "parent": "dist/utilities-CvmwLGY-.js"
     },
     {
       "kind": "filesystem",
@@ -135,7 +135,7 @@
       "type": "script",
       "format": "esm",
       "uncompressed": 2922,
-      "gzip": 975,
+      "gzip": 976,
       "brotli": 0,
       "parent": "dist/dpuse-development.es.js"
     },
@@ -237,7 +237,7 @@
       "type": "script",
       "format": "esm",
       "uncompressed": 346,
-      "gzip": 209,
+      "gzip": 207,
       "brotli": 0,
       "parent": "dist/dpuse-development.es.js"
     },
@@ -254,7 +254,7 @@
       "type": "script",
       "format": "esm",
       "uncompressed": 8574,
-      "gzip": 2787,
+      "gzip": 2788,
       "brotli": 0,
       "parent": "dist/dpuse-development.es.js"
     },
@@ -499,9 +499,9 @@
       "type": "script",
       "format": "esm",
       "uncompressed": 8161,
-      "gzip": 3041,
+      "gzip": 3040,
       "brotli": 0,
-      "parent": "dist/apiReference-P80h5BXe.js"
+      "parent": "dist/apiReference-CjFjNERO.js"
     },
     {
       "kind": "filesystem",
@@ -532,10 +532,10 @@
       "name": "src/utilities/index.ts",
       "type": "script",
       "format": "esm",
-      "uncompressed": 9901,
-      "gzip": 2813,
+      "uncompressed": 9903,
+      "gzip": 2818,
       "brotli": 0,
-      "parent": "dist/utilities-DTR94yK_.js"
+      "parent": "dist/utilities-CvmwLGY-.js"
     },
     {
       "kind": "filesystem",
@@ -599,7 +599,7 @@
     },
     {
       "kind": "entrypoint",
-      "source": "dist/apiReference-P80h5BXe.js",
+      "source": "dist/apiReference-CjFjNERO.js",
       "target": "src/utilities/apiReference.ts",
       "original": null
     }

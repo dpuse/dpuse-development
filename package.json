@@ -1,6 +1,6 @@
 {
     "name": "@dpuse/dpuse-development",
-    "version": "1.1.133",
+    "version": "1.1.134",
     "private": false,
     "description": "Actions for managing DPUse projects.",
     "license": "MIT",
@@ -93,7 +93,7 @@
     },
     "dependencies": {
         "@cyclonedx/cyclonedx-npm": "^7.0.1",
-        "@dpuse/dpuse-shared": "^1.0.301",
+        "@dpuse/dpuse-shared": "^1.0.302",
         "npm-check-updates": "^23.1.1",
         "spdx-satisfies": "^6.0.1",
         "valibot": "^1.6.0"
@@ -108,7 +108,7 @@
         "fallow": "^4.1.0",
         "fast-check": "^5.0.1",
         "prettier": "^3.10.3",
-        "sonda": "^0.14.0",
+        "sonda": "^0.15.0",
         "type-fest": "^6.0.3",
         "typescript": "^6.0.3",
         "vite": "^8.4.6",

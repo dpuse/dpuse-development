@@ -73,7 +73,7 @@
 |:-----|:------|:--------|:------|:--------|:-------|:------|
 | `src/actions/documentBundleSizes.ts` | 50.9 | 49 | 1867 | 0.32 | 1 | stable |
 | `src/utilities/index.ts` | 44.9 | 61 | 1154 | 0.22 | 24 | stable |
-| `src/actions/documentDependencies.ts` | 43.2 | 36 | 1218 | 0.34 | 1 | stable |
+| `src/actions/documentDependencies.ts` | 43.1 | 36 | 1218 | 0.34 | 1 | stable |
 | `src/actions/checkConfigFiles.ts` | 36.2 | 54 | 589 | 0.22 | 1 | cooling |
 | `src/actions/documentUsage.ts` | 25.9 | 26 | 426 | 0.21 | 1 | accelerating |
 | `src/actions/documentOpening.ts` | 23.7 | 28 | 465 | 0.20 | 1 | accelerating |
@@ -88,26 +88,26 @@
 | `src/actions/documentContributingLicense.ts` | 5.8 | 6 | 139 | 0.17 | 1 | accelerating |
 | `src/actions/formatCode.ts` | 5.3 | 9 | 44 | 0.16 | 1 | stable |
 | `src/actions/documentApiReference.ts` | 4.3 | 13 | 772 | 0.08 | 1 | cooling |
+| `src/actions/lintCode.ts` | 4.0 | 8 | 60 | 0.13 | 1 | stable |
 | `src/actions/documentProject.ts` | 3.7 | 7 | 96 | 0.11 | 1 | cooling |
 | `src/actions/syncProjectWithGitHub.ts` | 3.6 | 5 | 88 | 0.13 | 1 | stable |
-| `src/actions/lintCode.ts` | 3.0 | 7 | 49 | 0.13 | 1 | stable |
 | `vite.config.ts` | 2.0 | 27 | 140 | 0.02 | 0 | stable |
 | `src/actions/documentActions.ts` | 1.9 | 10 | 102 | 0.06 | 1 | stable |
 | `src/actions/buildProject.ts` | 1.8 | 3 | 56 | 0.14 | 1 | cooling |
 | `src/actions/testProject.ts` | 1.6 | 3 | 70 | 0.12 | 1 | cooling |
 
-*2 files excluded (< 3 commits)*
+*3 files excluded (< 3 commits)*
 
 ### Hidden Change Coupling (11 pairs, since 12 months)
 
 | File A | File B | Degree | Shared | Commits A | Commits B | Strong |
 |:-------|:-------|:-------|:-------|:----------|:----------|:-------|
-| `src/actions/formatCode.ts` | `src/actions/lintCode.ts` | 75% | 6 | 9 | 7 | **strong** |
+| `src/actions/formatCode.ts` | `src/actions/lintCode.ts` | 71% | 6 | 9 | 8 | **strong** |
 | `src/actions/auditDependencies.ts` | `src/actions/formatCode.ts` | 55% | 6 | 13 | 9 | **strong** |
-| `src/actions/auditDependencies.ts` | `src/actions/lintCode.ts` | 50% | 5 | 13 | 7 | **strong** |
+| `src/actions/auditDependencies.ts` | `src/actions/lintCode.ts` | 48% | 5 | 13 | 8 |  |
 | `src/actions/checkDependencies.ts` | `src/actions/formatCode.ts` | 47% | 7 | 21 | 9 |  |
 | `src/actions/documentContributingLicense.ts` | `src/actions/documentQualitySecurity.ts` | 45% | 5 | 6 | 16 |  |
-| `src/actions/checkDependencies.ts` | `src/actions/lintCode.ts` | 43% | 6 | 21 | 7 |  |
+| `src/actions/checkDependencies.ts` | `src/actions/lintCode.ts` | 41% | 6 | 21 | 8 |  |
 | `src/actions/documentOpening.ts` | `src/actions/documentUsage.ts` | 37% | 10 | 28 | 26 |  |
 | `src/actions/documentDependencies.ts` | `src/actions/formatCode.ts` | 36% | 8 | 36 | 9 |  |
 | `src/actions/auditDependencies.ts` | `src/actions/documentDependencies.ts` | 33% | 8 | 13 | 36 |  |
@@ -120,8 +120,8 @@
 
 | Efficiency | Category | Effort / Confidence | File | Recommendation |
 |:-----------|:---------|:--------------------|:-----|:---------------|
-| 10.4 | hidden coupling | low / medium | `src/actions/formatCode.ts` | Changes with lintCode.ts in 6 commits (75% coupling) without an import, make the dependency explicit or move the shared logic into one module |
-| 8.9 | hidden coupling | low / medium | `src/actions/lintCode.ts` | Changes with formatCode.ts in 6 commits (75% coupling) without an import, make the dependency explicit or move the shared logic into one module |
+| 10.4 | hidden coupling | low / medium | `src/actions/formatCode.ts` | Changes with lintCode.ts in 6 commits (71% coupling) without an import, make the dependency explicit or move the shared logic into one module |
+| 9.2 | hidden coupling | low / medium | `src/actions/lintCode.ts` | Changes with formatCode.ts in 6 commits (71% coupling) without an import, make the dependency explicit or move the shared logic into one module |
 | 8.6 | hidden coupling | medium / medium | `src/actions/auditDependencies.ts` | Changes with formatCode.ts in 6 commits (55% coupling) without an import, make the dependency explicit or move the shared logic into one module |
 
 ---

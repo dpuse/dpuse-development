@@ -148,16 +148,16 @@ _Note: Sonda's Vite reports currently exclude CSS files, since Vite does not gen
 
 | Chunk/Module/File                                                     | Composition                                                                                   |
 | :-------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------- |
-| **All 4 files**                                                       | 116.7&nbsp;kB&nbsp;·&nbsp;gzip&nbsp;35.5&nbsp;kB                                              |
-| **dist/dpuse-development.es.js**                                      | 70.2&nbsp;kB&nbsp;·&nbsp;gzip&nbsp;22.7&nbsp;kB&nbsp;·&nbsp;60.1%&nbsp;of&nbsp;the&nbsp;build |
+| **All 4 files**                                                       | 117.1&nbsp;kB&nbsp;·&nbsp;gzip&nbsp;35.6&nbsp;kB                                              |
+| **dist/dpuse-development.es.js**                                      | 70.2&nbsp;kB&nbsp;·&nbsp;gzip&nbsp;22.7&nbsp;kB&nbsp;·&nbsp;59.9%&nbsp;of&nbsp;the&nbsp;build |
 | &nbsp;&nbsp;&nbsp;&nbsp;src → documentDependencies.ts + 22 more       | `███████████████████░`&nbsp;93.5%&nbsp;·&nbsp;65.6&nbsp;kB                                    |
 | &nbsp;&nbsp;&nbsp;&nbsp;(bundler output, whitespace & JSON)           | `█░░░░░░░░░░░░░░░░░░░`&nbsp;6.5%&nbsp;·&nbsp;4.6&nbsp;kB                                      |
-| **dist/utilities-DTR94yK\_.js**                                       | 34.5&nbsp;kB&nbsp;·&nbsp;gzip&nbsp;8.2&nbsp;kB&nbsp;·&nbsp;29.6%&nbsp;of&nbsp;the&nbsp;build  |
-| &nbsp;&nbsp;&nbsp;&nbsp;@dpuse/dpuse-shared → dist/dpuse-shared.es.js | `██████████░░░░░░░░░░`&nbsp;47.8%&nbsp;·&nbsp;16.5&nbsp;kB                                    |
-| &nbsp;&nbsp;&nbsp;&nbsp;src → index.ts                                | `██████░░░░░░░░░░░░░░`&nbsp;28.0%&nbsp;·&nbsp;9.7&nbsp;kB                                     |
-| &nbsp;&nbsp;&nbsp;&nbsp;valibot → dist/index.mjs                      | `███░░░░░░░░░░░░░░░░░`&nbsp;14.8%&nbsp;·&nbsp;5.1&nbsp;kB                                     |
-| &nbsp;&nbsp;&nbsp;&nbsp;(bundler output, whitespace & JSON)           | `██░░░░░░░░░░░░░░░░░░`&nbsp;9.4%&nbsp;·&nbsp;3.2&nbsp;kB                                      |
-| **dist/apiReference-P80h5BXe.js**                                     | 8.6&nbsp;kB&nbsp;·&nbsp;gzip&nbsp;3.1&nbsp;kB&nbsp;·&nbsp;7.4%&nbsp;of&nbsp;the&nbsp;build    |
+| **dist/utilities-CvmwLGY-.js**                                        | 34.9&nbsp;kB&nbsp;·&nbsp;gzip&nbsp;8.3&nbsp;kB&nbsp;·&nbsp;29.8%&nbsp;of&nbsp;the&nbsp;build  |
+| &nbsp;&nbsp;&nbsp;&nbsp;@dpuse/dpuse-shared → dist/dpuse-shared.es.js | `██████████░░░░░░░░░░`&nbsp;48.3%&nbsp;·&nbsp;16.9&nbsp;kB                                    |
+| &nbsp;&nbsp;&nbsp;&nbsp;src → index.ts                                | `██████░░░░░░░░░░░░░░`&nbsp;27.7%&nbsp;·&nbsp;9.7&nbsp;kB                                     |
+| &nbsp;&nbsp;&nbsp;&nbsp;valibot → dist/index.mjs                      | `███░░░░░░░░░░░░░░░░░`&nbsp;14.6%&nbsp;·&nbsp;5.1&nbsp;kB                                     |
+| &nbsp;&nbsp;&nbsp;&nbsp;(bundler output, whitespace & JSON)           | `██░░░░░░░░░░░░░░░░░░`&nbsp;9.3%&nbsp;·&nbsp;3.3&nbsp;kB                                      |
+| **dist/apiReference-CjFjNERO.js**                                     | 8.6&nbsp;kB&nbsp;·&nbsp;gzip&nbsp;3.1&nbsp;kB&nbsp;·&nbsp;7.3%&nbsp;of&nbsp;the&nbsp;build    |
 | &nbsp;&nbsp;&nbsp;&nbsp;src → apiReference.ts                         | `███████████████████░`&nbsp;92.6%&nbsp;·&nbsp;8.0&nbsp;kB                                     |
 | &nbsp;&nbsp;&nbsp;&nbsp;(bundler output, whitespace & JSON)           | `█░░░░░░░░░░░░░░░░░░░`&nbsp;7.4%&nbsp;·&nbsp;653&nbsp;B                                       |
 | **dist/vite.es.js**                                                   | 3.4&nbsp;kB&nbsp;·&nbsp;gzip&nbsp;1.5&nbsp;kB&nbsp;·&nbsp;2.9%&nbsp;of&nbsp;the&nbsp;build    |
