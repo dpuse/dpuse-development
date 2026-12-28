@@ -60,7 +60,7 @@ Decisions already made:
 11. Remote stores (MotherDuck, Turso, D1, Postgres) come later as their own connectors implementing the same store
     actions. MotherDuck no longer needs cross-origin isolation (removed in wasm-client 1.5.2), but needs CSP entries for
     `app.motherduck.com`.
-12. Rust (`dpuse-tool-rust-csv-core-parser`) only parses. It has no storage or network code.
+12. Rust (`dpuse-tool-rust-core-csv-reader`) only parses. It has no storage or network code.
 13. The meta store is renamed the workspace store, on TinyBase: a `MergeableStore` saved to IndexedDB, synced for
     signed-in users to a TinyBase `WsServerDurableObject` in `dpuse-api`, saved with
     `createDurableObjectSqlStoragePersister(…, this.ctx.storage.sql, { mode: 'fragmented' })`.
@@ -107,7 +107,7 @@ How it works, as of 2026-12-01:
       CSP forbids. Dates are staged as milliseconds and cast in SQL.
     - DuckDB leaves `duckdb/scratch/<id>/` (about 66 files) in OPFS. Each open removes the previous one, so at most one
       remains.
-- Both CSV parser tools implement `parseStream` and `parsePreview`: `dpuse-tool-rust-csv-core-parser` (the default, set
+- Both CSV parser tools implement `parseStream` and `parsePreview`: `dpuse-tool-rust-core-csv-reader` (the default, set
   by `DEFAULT_PARSER_TOOL_IDS` in dpuse-shared) and `dpuse-tool-adaltas-csv-reader` (`csv-parse`). The user picks one in
   the item preview, and the audit and the load use the same one. An item previewed before Rust became the default keeps
   the parser saved with its preview. Both read the stream in 1 MB slices (`MAX_SLICE_BYTE_COUNT`), because WebKit
@@ -187,7 +187,7 @@ Outstanding, in the suggested order:
 3. One-time port of `classifyValue` and `convertValue` to Rust, so the audit returns only the column summary and no
    value crosses into JavaScript. Most of the audit's time is inference, so this is what would make Rust much faster.
    Later changes then go into both. Both must pass `inferenceCases.json`. Changes decision 12.
-    - Done 2026-12-23, committed in dpuse-tool-rust-csv-core-parser and not released: `classifyValue`, the text
+    - Done 2026-12-23, committed in dpuse-tool-rust-core-csv-reader and not released: `classifyValue`, the text
       subtype checks and the column tally, in `src/inference/`. Nothing calls them yet. `cargo test` runs the fixture's
       value cases, column cases and whitespace list, read from the dpuse-engine folder beside the tool or from
       `INFERENCE_CASES_PATH`. CI does not run `cargo test`.
@@ -196,7 +196,7 @@ Outstanding, in the suggested order:
     - The caller passes the locale's decimal separator and date order, because WebAssembly cannot ask the browser.
     - Characters are classed by a table generated from V8 (Unicode 17), in `unicode_tables.rs`, because Rust's own
       Unicode data was a version behind for 56 characters. A newer V8 needs the table generated again.
-    - Done 2026-12-23, committed in dpuse-tool-rust-csv-core-parser and not released: the column profile. The Rust
+    - Done 2026-12-23, committed in dpuse-tool-rust-core-csv-reader and not released: the column profile. The Rust
       audit now gives distinct counts (exact, or estimated past 4,000 kept values), the most and least frequent
       values, the lowest and highest values, value ranges with outliers and the log scale, sizes, digit ranges,
       invalid samples, and the figures for each alternative reading (`numericReadings`, `dateReadings`).
@@ -207,12 +207,12 @@ Outstanding, in the suggested order:
       counts and ranges do not depend on the platform's maths library.
     - The frequent values, invalid samples and formats are lists in Rust, where the TypeScript has objects, so their
       order can differ from the order JavaScript lists an object's keys in.
-    - Done 2026-12-23, committed in dpuse-tool-rust-csv-core-parser and not released: `convertValue`, as
+    - Done 2026-12-23, committed in dpuse-tool-rust-core-csv-reader and not released: `convertValue`, as
       `convert_value` in `conversion.rs`. It gives a boolean, a number, a 64-bit whole number, a time in milliseconds,
       the text as written, or nothing. Compared once with the TypeScript on 900,008 generated values, each in 15
       columns, with no difference, numbers and dates bit for bit. A Rust test holds the cases of the TypeScript's own
       `convertValue` tests.
-    - Done 2026-12-23, committed in dpuse-tool-rust-csv-core-parser and not released: the tool has two new methods,
+    - Done 2026-12-23, committed in dpuse-tool-rust-core-csv-reader and not released: the tool has two new methods,
       which nothing calls yet. `auditStream` audits every column inside WebAssembly. It holds the first record back and
       hands over each column's running type counts, so the caller decides whether it is a header, then completes the
       columns with the locale and the labels. Each column comes back under `ColumnAuditConfig`'s names, with
@@ -389,7 +389,7 @@ Outstanding, in the suggested order:
    Lines, Parquet and Excel. Parquet could read through DuckDB. This widens what users can open more than another CSV
    parser would. Papa Parse and uDSV were looked at and rejected: they add nothing the two parsers don't have. DuckDB's
    own CSV reader is the one option worth revisiting. JSON and JSON Lines now have a parser,
-   `dpuse-tool-streamparser-json-parser` (alpha). Parquet and Excel have none. (Partly done. Needs the user's
+   `dpuse-tool-streamparser-json-reader` (alpha). Parquet and Excel have none. (Partly done. Needs the user's
    decision.)
 7. Review the pinned DuckDB and Arrow versions at each DuckDB release, for security fixes and a supported production
    release. Neither is offered by 'npm run check' any more. See the TODO at the top of the connector's `src/index.ts`.
