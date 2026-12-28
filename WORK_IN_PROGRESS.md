@@ -108,7 +108,7 @@ How it works, as of 2026-12-01:
     - DuckDB leaves `duckdb/scratch/<id>/` (about 66 files) in OPFS. Each open removes the previous one, so at most one
       remains.
 - Both CSV parser tools implement `parseStream` and `parsePreview`: `dpuse-tool-rust-csv-core-parser` (the default, set
-  by `DEFAULT_PARSER_TOOL_IDS` in dpuse-shared) and `dpuse-tool-adaltas-csv-parser` (`csv-parse`). The user picks one in
+  by `DEFAULT_PARSER_TOOL_IDS` in dpuse-shared) and `dpuse-tool-adaltas-csv-reader` (`csv-parse`). The user picks one in
   the item preview, and the audit and the load use the same one. An item previewed before Rust became the default keeps
   the parser saved with its preview. Both read the stream in 1 MB slices (`MAX_SLICE_BYTE_COUNT`), because WebKit
   hands over pieces of about 18 MB, and parsing one at once took an iPhone tab past its memory limit. The Rust tool
@@ -572,7 +572,7 @@ Advanced control on the toolbar, rather than each taking a slot of its own.
 2. Move the parser select into it. (Not done.)
 3. Add a record delimiter choice: Auto, LF, CR and CRLF (`RecordDelimiterId`). The detected value already shows in the
    data view's details (`DataViewDocument.vue`). (Not done.)
-4. Add relaxed quotes, the TODO on `relax_quotes` in `tools/dpuse-tool-adaltas-csv-parser/src/index.ts`. The preview
+4. Add relaxed quotes, the TODO on `relax_quotes` in `tools/dpuse-tool-adaltas-csv-reader/src/index.ts`. The preview
    and the connectors' full reads take the same choice. (Not done.)
 5. When the read choices fold into their popover, the Advanced button folds with them as the last row, so there's
    never a popover inside a popover. (Not done.)
