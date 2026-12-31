@@ -96,7 +96,9 @@ Two more entry points are exported: `@dpuse/dpuse-development/prettierrc`, the s
 
 ### Ignoring an Advisory
 
-An advisory with no fix yet can be ignored by listing it in an `auditIgnore.json` file at the root of the affected project. A project without the file ignores nothing.
+An advisory with no fix yet can be ignored in one project or in all of them.
+
+**In one project**, list it in an `auditIgnore.json` file at the root of that project:
 
 ```json
 {
@@ -108,6 +110,8 @@ An advisory with no fix yet can be ignored by listing it in an `auditIgnore.json
 - `advisories` is for high or critical advisories in development dependencies.
 - `shippedAdvisories` is for advisories in shipped dependencies, and is the only list the check of shipped dependencies reads.
 - After its `reviewBy` date an entry still passes, but the audit warns, so it is looked at again. Remove an entry once a fix is released.
+
+**In every project**, add it to `SHARED_IGNORED_FLAWS` in [src/actions/auditDependencies.ts](./src/actions/auditDependencies.ts), then release this package and update it in the projects. Use this for a flaw in a development tool that most projects install, such as Wrangler. The check of shipped dependencies does not read this list. `npm run audit` and `npm run check` in this repository say when an entry can be removed.
 
 ### Adapting It
 
@@ -148,16 +152,16 @@ _Note: Sonda's Vite reports currently exclude CSS files, since Vite does not gen
 
 | Chunk/Module/File                                                     | Composition                                                                                   |
 | :-------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------- |
-| **All 4 files**                                                       | 117.1&nbsp;kB&nbsp;·&nbsp;gzip&nbsp;35.6&nbsp;kB                                              |
-| **dist/dpuse-development.es.js**                                      | 70.2&nbsp;kB&nbsp;·&nbsp;gzip&nbsp;22.7&nbsp;kB&nbsp;·&nbsp;59.9%&nbsp;of&nbsp;the&nbsp;build |
-| &nbsp;&nbsp;&nbsp;&nbsp;src → documentDependencies.ts + 22 more       | `███████████████████░`&nbsp;93.5%&nbsp;·&nbsp;65.6&nbsp;kB                                    |
-| &nbsp;&nbsp;&nbsp;&nbsp;(bundler output, whitespace & JSON)           | `█░░░░░░░░░░░░░░░░░░░`&nbsp;6.5%&nbsp;·&nbsp;4.6&nbsp;kB                                      |
-| **dist/utilities-CvmwLGY-.js**                                        | 34.9&nbsp;kB&nbsp;·&nbsp;gzip&nbsp;8.3&nbsp;kB&nbsp;·&nbsp;29.8%&nbsp;of&nbsp;the&nbsp;build  |
-| &nbsp;&nbsp;&nbsp;&nbsp;@dpuse/dpuse-shared → dist/dpuse-shared.es.js | `██████████░░░░░░░░░░`&nbsp;48.3%&nbsp;·&nbsp;16.9&nbsp;kB                                    |
-| &nbsp;&nbsp;&nbsp;&nbsp;src → index.ts                                | `██████░░░░░░░░░░░░░░`&nbsp;27.7%&nbsp;·&nbsp;9.7&nbsp;kB                                     |
-| &nbsp;&nbsp;&nbsp;&nbsp;valibot → dist/index.mjs                      | `███░░░░░░░░░░░░░░░░░`&nbsp;14.6%&nbsp;·&nbsp;5.1&nbsp;kB                                     |
+| **All 4 files**                                                       | 119.0&nbsp;kB&nbsp;·&nbsp;gzip&nbsp;36.2&nbsp;kB                                              |
+| **dist/dpuse-development.es.js**                                      | 71.8&nbsp;kB&nbsp;·&nbsp;gzip&nbsp;23.3&nbsp;kB&nbsp;·&nbsp;60.4%&nbsp;of&nbsp;the&nbsp;build |
+| &nbsp;&nbsp;&nbsp;&nbsp;src → documentDependencies.ts + 22 more       | `███████████████████░`&nbsp;93.6%&nbsp;·&nbsp;67.2&nbsp;kB                                    |
+| &nbsp;&nbsp;&nbsp;&nbsp;(bundler output, whitespace & JSON)           | `█░░░░░░░░░░░░░░░░░░░`&nbsp;6.4%&nbsp;·&nbsp;4.6&nbsp;kB                                      |
+| **dist/utilities-PDy1voxg.js**                                        | 35.1&nbsp;kB&nbsp;·&nbsp;gzip&nbsp;8.3&nbsp;kB&nbsp;·&nbsp;29.5%&nbsp;of&nbsp;the&nbsp;build  |
+| &nbsp;&nbsp;&nbsp;&nbsp;@dpuse/dpuse-shared → dist/dpuse-shared.es.js | `██████████░░░░░░░░░░`&nbsp;48.7%&nbsp;·&nbsp;17.1&nbsp;kB                                    |
+| &nbsp;&nbsp;&nbsp;&nbsp;src → index.ts                                | `██████░░░░░░░░░░░░░░`&nbsp;27.5%&nbsp;·&nbsp;9.7&nbsp;kB                                     |
+| &nbsp;&nbsp;&nbsp;&nbsp;valibot → dist/index.mjs                      | `███░░░░░░░░░░░░░░░░░`&nbsp;14.5%&nbsp;·&nbsp;5.1&nbsp;kB                                     |
 | &nbsp;&nbsp;&nbsp;&nbsp;(bundler output, whitespace & JSON)           | `██░░░░░░░░░░░░░░░░░░`&nbsp;9.3%&nbsp;·&nbsp;3.3&nbsp;kB                                      |
-| **dist/apiReference-CjFjNERO.js**                                     | 8.6&nbsp;kB&nbsp;·&nbsp;gzip&nbsp;3.1&nbsp;kB&nbsp;·&nbsp;7.3%&nbsp;of&nbsp;the&nbsp;build    |
+| **dist/apiReference-BWlX8T4b.js**                                     | 8.6&nbsp;kB&nbsp;·&nbsp;gzip&nbsp;3.1&nbsp;kB&nbsp;·&nbsp;7.2%&nbsp;of&nbsp;the&nbsp;build    |
 | &nbsp;&nbsp;&nbsp;&nbsp;src → apiReference.ts                         | `███████████████████░`&nbsp;92.6%&nbsp;·&nbsp;8.0&nbsp;kB                                     |
 | &nbsp;&nbsp;&nbsp;&nbsp;(bundler output, whitespace & JSON)           | `█░░░░░░░░░░░░░░░░░░░`&nbsp;7.4%&nbsp;·&nbsp;653&nbsp;B                                       |
 | **dist/vite.es.js**                                                   | 3.4&nbsp;kB&nbsp;·&nbsp;gzip&nbsp;1.5&nbsp;kB&nbsp;·&nbsp;2.9%&nbsp;of&nbsp;the&nbsp;build    |

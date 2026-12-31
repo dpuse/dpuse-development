@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 // ── Local Framework
 import { spawnedCommands } from '../support/projectCommands';
-import { auditDependencies, reportIgnoredAdvisories } from '@/actions/auditDependencies';
+import { auditDependencies, reportIgnoredAdvisories, reportRemovableSharedFlaws } from '@/actions/auditDependencies';
 import { collectConsoleOutput, useTemporaryProject } from '../support/temporaryProject';
 import { spawnCommand, spawnCommandForOutput } from '@/utilities';
 
@@ -23,6 +23,9 @@ const IGNORED_ADVISORY_LISTS = {
     advisories: [{ id: 'GHSA-fx2h-pf6j-xcff', reason: "'vite', used by VitePress, which affects only the local dev server", reviewBy: '2026-12-31' }],
     shippedAdvisories: [{ id: 'GHSA-fc5q-39xc-vjpf', reason: "'picomatch', which runs only while building", reviewBy: '2026-12-31' }]
 };
+
+// One of the 'ws' flaws every project ignores.
+const SHARED_ADVISORY_ID = 'GHSA-rx28-c24h-x234';
 
 // ── State ────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -58,7 +61,7 @@ describe('auditDependencies', () => {
         await auditDependencies();
 
         const output = collectConsoleOutput();
-        expect(spawnCommandForOutput).toHaveBeenCalledTimes(1);
+        expect(spawnCommandForOutput).not.toHaveBeenCalledWith(expect.any(String), 'npm', ['audit', '--omit=dev', '--json']);
         expect(output).toContain('1️⃣  Shipped dependencies NOT checked: @dpuse/dpuse-development is a development-only tool');
         expect(output).toContain('Dependencies audited');
     });
@@ -98,7 +101,7 @@ describe('auditDependencies', () => {
         expect(console.warn).toHaveBeenCalledWith(expect.stringContaining('⚠️  Ignored GHSA-fx2h-pf6j-xcff, but its review date 2026-12-31 has passed'));
     });
 
-    it('ignores nothing in a project that has no list of its own', async () => {
+    it('ignores nothing but the shared flaws in a project that has no list of its own', async () => {
         await fs.rm('auditIgnore.json');
         vi.mocked(spawnCommandForOutput)
             .mockResolvedValueOnce(auditReport())
@@ -179,6 +182,86 @@ describe('auditDependencies', () => {
     });
 });
 
+describe('shared ignored flaws', () => {
+    it('ignores them in development dependencies, in a project that has no list of its own', async () => {
+        await fs.rm('auditIgnore.json');
+        vi.mocked(spawnCommandForOutput)
+            .mockResolvedValueOnce(auditReport())
+            .mockResolvedValue(auditReport({ id: SHARED_ADVISORY_ID, name: 'ws', severity: 'high' }));
+
+        await auditDependencies();
+
+        const output = collectConsoleOutput();
+        expect(output).toContain(`ℹ️  Ignored ${SHARED_ADVISORY_ID}: 'ws', pinned by Cloudflare's development tools`);
+        expect(output).toContain('Dependencies audited');
+    });
+
+    it('fails on them in shipped dependencies', async () => {
+        vi.mocked(spawnCommandForOutput).mockResolvedValue(auditReport({ id: SHARED_ADVISORY_ID, name: 'ws', severity: 'high' }));
+
+        await expect(auditDependencies()).rejects.toThrow('process.exit(1)');
+        expect(console.error).toHaveBeenCalledWith('❌  Error auditing dependencies', new Error('1 vulnerabilities found in shipped dependencies'));
+    });
+});
+
+describe('reportRemovableSharedFlaws', () => {
+    beforeEach(async () => {
+        await project.writeFiles({ 'package.json': JSON.stringify({ name: '@dpuse/dpuse-development' }) });
+    });
+
+    it('checks nothing in any other project', async () => {
+        await project.writeFiles({ 'package.json': JSON.stringify({ name: '@dpuse/dpuse-connector-example' }) });
+
+        await reportRemovableSharedFlaws();
+
+        expect(spawnCommandForOutput).not.toHaveBeenCalled();
+    });
+
+    it('names the packages that still pin the flawed version', async () => {
+        mockPackageViews({ miniflare: '8.23.1', '@cloudflare/vite-plugin': '8.23.4' });
+
+        await reportRemovableSharedFlaws();
+
+        expect(console.warn).not.toHaveBeenCalled();
+        expect(collectConsoleOutput()).toContain("ℹ️  'ws' stays on the shared ignore list, waiting for 'miniflare' (pins 8.23.1)");
+    });
+
+    it.each([
+        ['pins the fixed version', '8.23.4'],
+        ['pins a later version with more digits', '8.23.10'],
+        ['accepts a range that includes the fix', '^8.23.1'],
+        ['no longer uses the package', undefined]
+    ])('says the entry can be removed when every package %s', async (_case, range) => {
+        mockPackageViews({ miniflare: range, '@cloudflare/vite-plugin': range });
+
+        await reportRemovableSharedFlaws();
+
+        expect(console.warn).toHaveBeenCalledWith("⚠️  'ws' is fixed upstream. Update the projects, then remove its entry from SHARED_IGNORED_FLAWS");
+    });
+
+    it.each([
+        ['an error', JSON.stringify({ error: { summary: 'registry unreachable' } }), 'registry unreachable'],
+        ['no package', '[]', "npm returned no details of 'miniflare'"],
+        ['nothing', '', 'Unexpected end of JSON input']
+    ])('warns, without failing, when npm returns %s', async (_case, output, message) => {
+        vi.mocked(spawnCommandForOutput).mockResolvedValue(output);
+
+        await reportRemovableSharedFlaws();
+
+        expect(console.warn).toHaveBeenCalledWith(`⚠️  Could not check whether 'ws' is fixed upstream: ${message}`);
+    });
+
+    it('runs as part of the audit of this package', async () => {
+        mockPackageViews({ miniflare: '8.23.4', '@cloudflare/vite-plugin': '8.23.4' });
+
+        await auditDependencies();
+
+        const output = collectConsoleOutput();
+        expect(output).toContain("'ws' is fixed upstream");
+        expect(output).toContain('Dependencies audited');
+    });
+});
+
 describe('reportIgnoredAdvisories', () => {
     it('warns about each high or critical advisory on the allow list, with its reason, and nothing else', async () => {
         vi.mocked(spawnCommandForOutput).mockResolvedValue(
@@ -225,4 +308,13 @@ function auditReport(...advisories: { id: string; name: string; severity: string
         vulnerabilities[`${name}-parent`] = { via: [name] };
     }
     return JSON.stringify({ auditReportVersion: 2, vulnerabilities });
+}
+
+// Answers 'npm view' with the 'ws' range each package's latest release asks for, and 'npm audit' with a clean report.
+function mockPackageViews(ranges: Record<string, string | undefined>): void {
+    vi.mocked(spawnCommandForOutput).mockImplementation((_label, _command, arguments_) => {
+        if (arguments_[0] !== 'view') return Promise.resolve(auditReport());
+        const name = arguments_[1]?.replace(/@latest$/u, '') ?? '';
+        return Promise.resolve(JSON.stringify([{ name, dependencies: { ws: ranges[name] } }]));
+    });
 }

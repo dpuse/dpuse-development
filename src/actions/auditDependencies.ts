@@ -18,7 +18,24 @@ interface AuditAdvisory {
 
 type IgnoredAdvisory = InferOutput<typeof ignoredAdvisorySchema>;
 
+// A flaw every project ignores until the packages that pin the flawed version move to the fixed one.
+interface SharedIgnoredFlaw {
+    advisoryIds: string[];
+    fixedVersion: string;
+    packageName: string;
+    pinnedBy: string[];
+    reason: string;
+    reviewBy: string;
+}
+
 type IgnoredAdvisoryLists = InferOutput<typeof ignoredAdvisoryListsSchema>;
+
+// What 'npm view --json' writes about a package, or about why it could not read it.
+interface PackageView {
+    dependencies?: Record<string, string>;
+    error?: { summary: string };
+    name?: string;
+}
 
 interface AuditReport {
     error?: { summary: string };
@@ -36,9 +53,24 @@ const BLOCKING_SEVERITIES = new Set(['critical', 'high']);
 // only list the shipped check reads, so a development entry cannot hide a flaw users would install. Remove an entry
 // once a fix is released. After an entry's 'reviewBy' date the audit warns, so it is checked again rather than kept by
 // habit.
+const SHARED_LIST_PACKAGE_NAME = '@dpuse/dpuse-development';
 const IGNORED_ADVISORIES_PATH = 'auditIgnore.json';
 const ignoredAdvisorySchema = strictObject({ id: string(), reason: string(), reviewBy: pipe(string(), isoDate()) });
 const ignoredAdvisoryListsSchema = strictObject({ advisories: optional(array(ignoredAdvisorySchema), []), shippedAdvisories: optional(array(ignoredAdvisorySchema), []) });
+
+// ── Shared Ignored Flaws ─ High or critical flaws in development tools that most projects install, listed once here
+// rather than in every project's file. The check of shipped dependencies never reads them, so a project that ships the
+// flawed package still fails. The audit and dependency check of this package say when an entry can be removed.
+const SHARED_IGNORED_FLAWS: SharedIgnoredFlaw[] = [
+    {
+        advisoryIds: ['GHSA-25qv-j4h4-x525', 'GHSA-8862-65x6-997w', 'GHSA-rx28-c24h-x234', 'GHSA-w7p6-25gg-jppr'],
+        fixedVersion: '8.23.4',
+        packageName: 'ws',
+        pinnedBy: ['miniflare', '@cloudflare/vite-plugin'],
+        reason: "'ws', pinned by Cloudflare's development tools, where the flaws can only crash or stall a local dev server",
+        reviewBy: '2027-01-31'
+    }
+];
 
 // ── Actions ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -54,6 +86,7 @@ export async function auditDependencies(): Promise<void> {
         const ignoredAdvisoryLists = await readIgnoredAdvisoryLists();
         if (DEVELOPMENT_ONLY_PACKAGE_NAMES.has(packageJSON.name ?? '')) {
             logStepHeader(`1️⃣  Shipped dependencies NOT checked: ${packageJSON.name ?? ''} is a development-only tool`);
+            await reportRemovableSharedFlaws();
         } else {
             const shippedOutput = await spawnCommandForOutput('1️⃣  Check shipped dependencies for any vulnerability', 'npm', ['audit', '--omit=dev', '--json']);
             const shippedReport = JSON.parse(shippedOutput) as AuditReport;
@@ -98,6 +131,31 @@ export async function reportIgnoredAdvisories(label: string): Promise<void> {
     if (ignoredCount === 0) console.info('ℹ️  None of the reported advisories are on the allow list');
 }
 
+/** Names the shared ignored flaws that can be removed, because the latest release of every package that pinned the
+ *  flawed version now accepts the fixed one. Only this package's own project is told, as only it can remove them. */
+export async function reportRemovableSharedFlaws(): Promise<void> {
+    const packageJSON = await readJSONFile<PackageJson>('package.json');
+    if (packageJSON.name !== SHARED_LIST_PACKAGE_NAME) return;
+
+    for (const flaw of SHARED_IGNORED_FLAWS) {
+        try {
+            const waitingFor: string[] = [];
+            for (const pinningPackageName of flaw.pinnedBy) {
+                const range = await fetchLatestDependencyRange(pinningPackageName, flaw.packageName);
+                if (range !== undefined && !isFixAllowed(range, flaw.fixedVersion)) waitingFor.push(`'${pinningPackageName}' (pins ${range})`);
+            }
+            if (waitingFor.length === 0) {
+                console.warn(`⚠️  '${flaw.packageName}' is fixed upstream. Update the projects, then remove its entry from SHARED_IGNORED_FLAWS`);
+            } else {
+                console.info(`ℹ️  '${flaw.packageName}' stays on the shared ignore list, waiting for ${waitingFor.join(' and ')}`);
+            }
+        } catch (error) {
+            // Only a reminder, so a registry that cannot be reached does not fail the audit.
+            console.warn(`⚠️  Could not check whether '${flaw.packageName}' is fixed upstream: ${error instanceof Error ? error.message : String(error)}`);
+        }
+    }
+}
+
 // ── Helpers ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 // A project with no file ignores nothing. A file that cannot be read as the lists stops the audit, as a mistyped entry
@@ -113,7 +171,28 @@ async function readIgnoredAdvisoryLists(): Promise<IgnoredAdvisoryLists> {
 }
 
 function listAllIgnoredAdvisories(lists: IgnoredAdvisoryLists): IgnoredAdvisory[] {
-    return [...lists.advisories, ...lists.shippedAdvisories];
+    const sharedAdvisories = SHARED_IGNORED_FLAWS.flatMap(({ advisoryIds, reason, reviewBy }) => advisoryIds.map((id) => ({ id, reason, reviewBy })));
+    return [...lists.advisories, ...lists.shippedAdvisories, ...sharedAdvisories];
+}
+
+/** The version range the latest release of a package asks for, or undefined when it no longer uses the dependency. */
+async function fetchLatestDependencyRange(packageName: string, dependencyName: string): Promise<string | undefined> {
+    const output = await spawnCommandForOutput(`🔎  Check which '${dependencyName}' the latest '${packageName}' uses`, 'npm', [
+        'view',
+        `${packageName}@latest`,
+        'name',
+        'dependencies',
+        '--json'
+    ]);
+    const parsedOutput = JSON.parse(output) as PackageView | PackageView[]; // npm 12 lists the matching versions, even when there is only one.
+    const packageView = Array.isArray(parsedOutput) ? parsedOutput[0] : parsedOutput;
+    if (packageView?.name !== packageName) throw new Error(packageView?.error?.summary ?? `npm returned no details of '${packageName}'`);
+    return packageView.dependencies?.[dependencyName];
+}
+
+// An exact version must be the fixed one or later. Any other range, such as '^8.23.1', lets npm install the fix.
+function isFixAllowed(range: string, fixedVersion: string): boolean {
+    return !/^\d+\.\d+\.\d+$/u.test(range) || range.localeCompare(fixedVersion, 'en', { numeric: true }) >= 0;
 }
 
 /** Reports each advisory severe enough to fail the audit, as ignored or blocking, and returns the blocking ones. */
