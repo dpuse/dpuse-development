@@ -21,7 +21,7 @@
 
 | Metric | Value |
 |:-------|------:|
-| Total LOC | 4437 |
+| Total LOC | 4439 |
 | Avg Cyclomatic | 3.1 |
 | P90 Cyclomatic | 7 |
 | Cyclomatic units | Functions: 364, module scopes: 0, templates: 0 |
@@ -82,19 +82,19 @@
 |:-----|:------|:--------|:------|:--------|:-------|:------|
 | `src/actions/documentBundleSizes.ts` | 50.9 | 49 | 1867 | 0.32 | 1 | stable |
 | `src/utilities/index.ts` | 44.9 | 61 | 1154 | 0.22 | 24 | stable |
-| `src/actions/documentDependencies.ts` | 43.1 | 36 | 1218 | 0.34 | 1 | stable |
+| `src/actions/documentDependencies.ts` | 43.2 | 36 | 1218 | 0.34 | 1 | stable |
 | `src/actions/checkConfigFiles.ts` | 36.2 | 54 | 589 | 0.22 | 1 | cooling |
 | `src/actions/documentUsage.ts` | 25.9 | 26 | 426 | 0.21 | 1 | accelerating |
 | `src/actions/documentOpening.ts` | 23.7 | 28 | 465 | 0.20 | 1 | accelerating |
-| `src/actions/checkDependencies.ts` | 17.3 | 22 | 291 | 0.20 | 1 | stable |
-| `src/actions/documentQualitySecurity.ts` | 16.7 | 16 | 873 | 0.20 | 1 | stable |
+| `src/actions/checkDependencies.ts` | 17.4 | 22 | 291 | 0.20 | 1 | stable |
+| `src/actions/documentQualitySecurity.ts` | 16.6 | 16 | 873 | 0.20 | 1 | stable |
 | `src/utilities/cloudflare.ts` | 16.4 | 23 | 392 | 0.18 | 1 | stable |
-| `src/actions/publishProject.ts` | 14.3 | 14 | 138 | 0.18 | 1 | cooling |
+| `src/actions/publishProject.ts` | 14.4 | 14 | 138 | 0.18 | 1 | cooling |
 | `src/actions/auditDependencies.ts` | 14.2 | 14 | 336 | 0.24 | 2 | accelerating |
 | `src/utilities/apiReference.ts` | 10.1 | 4 | 413 | 0.49 | 1 | cooling |
+| `src/actions/documentContributingLicense.ts` | 7.3 | 7 | 147 | 0.17 | 1 | accelerating |
 | `src/vite.ts` | 6.7 | 4 | 219 | 0.29 | 1 | accelerating |
 | `src/utilities/rustCrates.ts` | 6.6 | 5 | 232 | 0.24 | 1 | stable |
-| `src/actions/documentContributingLicense.ts` | 5.8 | 6 | 139 | 0.17 | 1 | accelerating |
 | `src/actions/formatCode.ts` | 5.3 | 9 | 44 | 0.16 | 1 | stable |
 | `src/actions/documentApiReference.ts` | 4.3 | 13 | 772 | 0.08 | 1 | cooling |
 | `src/actions/lintCode.ts` | 4.0 | 8 | 60 | 0.13 | 1 | stable |
@@ -115,7 +115,7 @@
 | `src/actions/auditDependencies.ts` | `src/actions/formatCode.ts` | 52% | 6 | 14 | 9 | **strong** |
 | `src/actions/checkDependencies.ts` | `src/actions/formatCode.ts` | 45% | 7 | 22 | 9 |  |
 | `src/actions/auditDependencies.ts` | `src/actions/lintCode.ts` | 45% | 5 | 14 | 8 |  |
-| `src/actions/documentContributingLicense.ts` | `src/actions/documentQualitySecurity.ts` | 45% | 5 | 6 | 16 |  |
+| `src/actions/documentContributingLicense.ts` | `src/actions/documentQualitySecurity.ts` | 43% | 5 | 7 | 16 |  |
 | `src/actions/checkDependencies.ts` | `src/actions/lintCode.ts` | 40% | 6 | 22 | 8 |  |
 | `src/actions/documentOpening.ts` | `src/actions/documentUsage.ts` | 37% | 10 | 28 | 26 |  |
 | `src/actions/documentDependencies.ts` | `src/actions/formatCode.ts` | 36% | 8 | 36 | 9 |  |
