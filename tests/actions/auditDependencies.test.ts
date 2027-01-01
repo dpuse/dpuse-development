@@ -3,8 +3,8 @@ import { promises as fs } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 // ── Local Framework
+import { auditDependencies } from '@/actions/auditDependencies';
 import { spawnedCommands } from '../support/projectCommands';
-import { auditDependencies, reportIgnoredAdvisories, reportRemovableSharedFlaws } from '@/actions/auditDependencies';
 import { collectConsoleOutput, useTemporaryProject } from '../support/temporaryProject';
 import { spawnCommand, spawnCommandForOutput } from '@/utilities';
 
@@ -101,7 +101,7 @@ describe('auditDependencies', () => {
         expect(console.warn).toHaveBeenCalledWith(expect.stringContaining('⚠️  Ignored GHSA-fx2h-pf6j-xcff, but its review date 2026-12-31 has passed'));
     });
 
-    it('ignores nothing but the shared flaws in a project that has no list of its own', async () => {
+    it('ignores nothing but the shared advisories in a project that has no list of its own', async () => {
         await fs.rm('auditIgnore.json');
         vi.mocked(spawnCommandForOutput)
             .mockResolvedValueOnce(auditReport())
@@ -182,7 +182,7 @@ describe('auditDependencies', () => {
     });
 });
 
-describe('shared ignored flaws', () => {
+describe('shared ignored advisories', () => {
     it('ignores them in development dependencies, in a project that has no list of its own', async () => {
         await fs.rm('auditIgnore.json');
         vi.mocked(spawnCommandForOutput)
@@ -204,100 +204,6 @@ describe('shared ignored flaws', () => {
     });
 });
 
-describe('reportRemovableSharedFlaws', () => {
-    beforeEach(async () => {
-        await project.writeFiles({ 'package.json': JSON.stringify({ name: '@dpuse/dpuse-development' }) });
-    });
-
-    it('checks nothing in any other project', async () => {
-        await project.writeFiles({ 'package.json': JSON.stringify({ name: '@dpuse/dpuse-connector-example' }) });
-
-        await reportRemovableSharedFlaws();
-
-        expect(spawnCommandForOutput).not.toHaveBeenCalled();
-    });
-
-    it('names the packages that still pin the flawed version', async () => {
-        mockPackageViews({ miniflare: '8.23.1', '@cloudflare/vite-plugin': '8.23.4' });
-
-        await reportRemovableSharedFlaws();
-
-        expect(console.warn).not.toHaveBeenCalled();
-        expect(collectConsoleOutput()).toContain("ℹ️  'ws' stays on the shared ignore list, waiting for 'miniflare' (pins 8.23.1)");
-    });
-
-    it.each([
-        ['pins the fixed version', '8.23.4'],
-        ['pins a later version with more digits', '8.23.10'],
-        ['accepts a range that includes the fix', '^8.23.1'],
-        ['no longer uses the package', undefined]
-    ])('says the entry can be removed when every package %s', async (_case, range) => {
-        mockPackageViews({ miniflare: range, '@cloudflare/vite-plugin': range });
-
-        await reportRemovableSharedFlaws();
-
-        expect(console.warn).toHaveBeenCalledWith("⚠️  'ws' is fixed upstream. Update the projects, then remove its entry from SHARED_IGNORED_FLAWS");
-    });
-
-    it.each([
-        ['an error', JSON.stringify({ error: { summary: 'registry unreachable' } }), 'registry unreachable'],
-        ['no package', '[]', "npm returned no details of 'miniflare'"],
-        ['nothing', '', 'Unexpected end of JSON input']
-    ])('warns, without failing, when npm returns %s', async (_case, output, message) => {
-        vi.mocked(spawnCommandForOutput).mockResolvedValue(output);
-
-        await reportRemovableSharedFlaws();
-
-        expect(console.warn).toHaveBeenCalledWith(`⚠️  Could not check whether 'ws' is fixed upstream: ${message}`);
-    });
-
-    it('runs as part of the audit of this package', async () => {
-        mockPackageViews({ miniflare: '8.23.4', '@cloudflare/vite-plugin': '8.23.4' });
-
-        await auditDependencies();
-
-        const output = collectConsoleOutput();
-        expect(output).toContain("'ws' is fixed upstream");
-        expect(output).toContain('Dependencies audited');
-    });
-});
-
-describe('reportIgnoredAdvisories', () => {
-    it('warns about each high or critical advisory on the allow list, with its reason, and nothing else', async () => {
-        vi.mocked(spawnCommandForOutput).mockResolvedValue(
-            auditReport(
-                { id: 'GHSA-fx2h-pf6j-xcff', name: 'vite', severity: 'high' },
-                { id: 'GHSA-new-high', name: 'leaky', severity: 'high' },
-                { id: 'GHSA-moderate', name: 'slow', severity: 'moderate' }
-            )
-        );
-
-        await reportIgnoredAdvisories('4️⃣  Name ignored advisories');
-
-        expect(console.warn).toHaveBeenCalledTimes(1);
-        expect(console.warn).toHaveBeenCalledWith(
-            expect.stringMatching(/^⚠️ {2}GHSA-fx2h-pf6j-xcff \('vite'\) is on the allow list, so the CI audit ignores it: 'vite', used by VitePress/u)
-        );
-    });
-
-    it('says so when no reported advisory is on the allow list', async () => {
-        vi.mocked(spawnCommandForOutput).mockResolvedValue(auditReport({ id: 'GHSA-new-high', name: 'leaky', severity: 'high' }));
-
-        await reportIgnoredAdvisories('4️⃣  Name ignored advisories');
-
-        expect(console.warn).not.toHaveBeenCalled();
-        expect(collectConsoleOutput()).toContain('ℹ️  None of the reported advisories are on the allow list');
-    });
-
-    it('warns, without failing, when the audit itself reports an error', async () => {
-        vi.mocked(spawnCommandForOutput).mockResolvedValue(JSON.stringify({ error: { summary: 'registry unreachable' } }));
-
-        await reportIgnoredAdvisories('4️⃣  Name ignored advisories');
-
-        expect(console.warn).toHaveBeenCalledWith('⚠️  Could not check the allow list: registry unreachable');
-    });
-});
-
 // ── Helpers ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 // An 'npm audit --json' report holding the given advisories, each reached through a second package as npm reports it.
@@ -308,13 +214,4 @@ function auditReport(...advisories: { id: string; name: string; severity: string
         vulnerabilities[`${name}-parent`] = { via: [name] };
     }
     return JSON.stringify({ auditReportVersion: 2, vulnerabilities });
-}
-
-// Answers 'npm view' with the 'ws' range each package's latest release asks for, and 'npm audit' with a clean report.
-function mockPackageViews(ranges: Record<string, string | undefined>): void {
-    vi.mocked(spawnCommandForOutput).mockImplementation((_label, _command, arguments_) => {
-        if (arguments_[0] !== 'view') return Promise.resolve(auditReport());
-        const name = arguments_[1]?.replace(/@latest$/u, '') ?? '';
-        return Promise.resolve(JSON.stringify([{ name, dependencies: { ws: ranges[name] } }]));
-    });
 }

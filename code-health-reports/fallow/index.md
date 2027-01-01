@@ -21,26 +21,17 @@
 
 | Metric | Value |
 |:-------|------:|
-| Total LOC | 4439 |
+| Total LOC | 4333 |
 | Avg Cyclomatic | 3.1 |
 | P90 Cyclomatic | 7 |
-| Cyclomatic units | Functions: 364, module scopes: 0, templates: 0 |
+| Cyclomatic units | Functions: 357, module scopes: 0, templates: 0 |
 | Dead Files | 0.0% |
 | Dead Exports | 0.0% |
-| Maintainability (avg) | 91.8 |
+| Maintainability (avg) | 91.9 |
 | Hotspots (since 12 months) | 1 |
 | Circular Deps | 0 |
 | Unused Deps | 0 |
 
-## Fallow: 1 high complexity function
-
-| File | Function | Severity | Cyclomatic | Cognitive | CRAP | Lines |
-|:-----|:---------|:---------|:-----------|:----------|:-----|:------|
-| `src/actions/auditDependencies.ts:136` | `reportRemovableSharedFlaws` | moderate | 9 | 16 **!** | - | 22 |
-
-**!** marks the dimension that breached.
-
-**30** files, **364** functions analyzed (thresholds: cyclomatic > 20, cognitive > 15, CRAP >= 30.0)
 
 ### File Health Scores (27 files)
 
@@ -53,12 +44,12 @@
 | `src/utilities/apiReference.ts` | 82.5 | 1 | 1 | 0% | 0.49 | 12.0 |
 | `src/actions/documentOpening.ts` | 91.2 | 1 | 1 | 0% | 0.20 | 12.0 |
 | `src/actions/documentUsage.ts` | 90.9 | 1 | 1 | 0% | 0.21 | 10.0 |
-| `src/actions/auditDependencies.ts` | 90.0 | 2 | 1 | 0% | 0.24 | 9.0 |
 | `src/vite.ts` | 91.3 | 1 | 0 | 0% | 0.29 | 8.3 |
 | `src/utilities/index.ts` | 93.4 | 24 | 0 | 0% | 0.22 | 8.0 |
-| `src/actions/checkDependencies.ts` | 89.6 | 1 | 2 | 0% | 0.20 | 7.0 |
 | `src/actions/publishProject.ts` | 90.2 | 1 | 2 | 0% | 0.18 | 7.0 |
 | `src/actions/checkConfigFiles.ts` | 90.6 | 1 | 1 | 0% | 0.22 | 7.0 |
+| `src/actions/auditDependencies.ts` | 90.9 | 1 | 1 | 0% | 0.21 | 7.0 |
+| `src/actions/checkDependencies.ts` | 91.2 | 1 | 1 | 0% | 0.20 | 7.0 |
 | `src/actions/documentContributingLicense.ts` | 92.1 | 1 | 1 | 0% | 0.17 | 7.0 |
 | `src/actions/testProject.ts` | 93.6 | 1 | 1 | 0% | 0.12 | 7.0 |
 | `src/actions/documentProject.ts` | 87.5 | 1 | 9 | 0% | 0.11 | 6.0 |
@@ -74,7 +65,7 @@
 | `vite.config.ts` | 99.4 | 0 | 0 | 0% | 0.02 | 2.0 |
 | `src/actions/checkProject.ts` | 95.0 | 1 | 2 | 0% | 0.08 | 1.0 |
 
-**Average maintainability index:** 91.8/100
+**Average maintainability index:** 91.9/100
 
 ### Hotspots (24 files, since 12 months)
 
@@ -90,7 +81,7 @@
 | `src/actions/documentQualitySecurity.ts` | 16.6 | 16 | 873 | 0.20 | 1 | stable |
 | `src/utilities/cloudflare.ts` | 16.4 | 23 | 392 | 0.18 | 1 | stable |
 | `src/actions/publishProject.ts` | 14.4 | 14 | 138 | 0.18 | 1 | cooling |
-| `src/actions/auditDependencies.ts` | 14.2 | 14 | 336 | 0.24 | 2 | accelerating |
+| `src/actions/auditDependencies.ts` | 12.4 | 14 | 336 | 0.21 | 1 | accelerating |
 | `src/utilities/apiReference.ts` | 10.1 | 4 | 413 | 0.49 | 1 | cooling |
 | `src/actions/documentContributingLicense.ts` | 7.3 | 7 | 147 | 0.17 | 1 | accelerating |
 | `src/vite.ts` | 6.7 | 4 | 219 | 0.29 | 1 | accelerating |
@@ -107,7 +98,7 @@
 
 *3 files excluded (< 3 commits)*
 
-### Hidden Change Coupling (11 pairs, since 12 months)
+### Hidden Change Coupling (12 pairs, since 12 months)
 
 | File A | File B | Degree | Shared | Commits A | Commits B | Strong |
 |:-------|:-------|:-------|:-------|:----------|:----------|:-------|
@@ -115,6 +106,7 @@
 | `src/actions/auditDependencies.ts` | `src/actions/formatCode.ts` | 52% | 6 | 14 | 9 | **strong** |
 | `src/actions/checkDependencies.ts` | `src/actions/formatCode.ts` | 45% | 7 | 22 | 9 |  |
 | `src/actions/auditDependencies.ts` | `src/actions/lintCode.ts` | 45% | 5 | 14 | 8 |  |
+| `src/actions/auditDependencies.ts` | `src/actions/checkDependencies.ts` | 44% | 8 | 14 | 22 |  |
 | `src/actions/documentContributingLicense.ts` | `src/actions/documentQualitySecurity.ts` | 43% | 5 | 7 | 16 |  |
 | `src/actions/checkDependencies.ts` | `src/actions/lintCode.ts` | 40% | 6 | 22 | 8 |  |
 | `src/actions/documentOpening.ts` | `src/actions/documentUsage.ts` | 37% | 10 | 28 | 26 |  |
@@ -131,7 +123,7 @@
 |:-----------|:---------|:--------------------|:-----|:---------------|
 | 10.4 | hidden coupling | low / medium | `src/actions/formatCode.ts` | Changes with lintCode.ts in 6 commits (71% coupling) without an import, make the dependency explicit or move the shared logic into one module |
 | 9.2 | hidden coupling | low / medium | `src/actions/lintCode.ts` | Changes with formatCode.ts in 6 commits (71% coupling) without an import, make the dependency explicit or move the shared logic into one module |
-| 9.0 | hidden coupling | medium / medium | `src/actions/auditDependencies.ts` | Changes with formatCode.ts in 6 commits (52% coupling) without an import, make the dependency explicit or move the shared logic into one module |
+| 6.9 | hidden coupling | medium / medium | `src/actions/auditDependencies.ts` | Changes with formatCode.ts in 6 commits (52% coupling) without an import, make the dependency explicit or move the shared logic into one module |
 
 ---
 

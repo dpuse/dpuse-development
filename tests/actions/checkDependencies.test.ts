@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 // ── Local Framework
 import { checkDependencies } from '@/actions/checkDependencies';
 import { useTemporaryProject } from '../support/temporaryProject';
-import { execCommandForErrorOutput, isConfirmedInTerminal, spawnCommand, spawnCommandForOutput } from '@/utilities';
+import { execCommandForErrorOutput, isConfirmedInTerminal, spawnCommand } from '@/utilities';
 
 // ── Mocks ────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -13,8 +13,7 @@ vi.mock('@/utilities', async (importOriginal) => ({
     ...(await importOriginal<object>()),
     isConfirmedInTerminal: vi.fn(() => Promise.resolve(false)),
     execCommandForErrorOutput: vi.fn(() => Promise.resolve('')),
-    spawnCommand: vi.fn(() => Promise.resolve()),
-    spawnCommandForOutput: vi.fn(() => Promise.resolve('{}'))
+    spawnCommand: vi.fn(() => Promise.resolve())
 }));
 vi.mock('npm-check-updates', () => ({ run: vi.fn(() => Promise.resolve()) }));
 
@@ -40,7 +39,6 @@ const project = useTemporaryProject();
 
 beforeEach(() => {
     vi.mocked(spawnCommand).mockClear().mockResolvedValue();
-    vi.mocked(spawnCommandForOutput).mockClear().mockResolvedValue('{}');
     vi.mocked(runNpmCheckUpdates).mockClear();
     vi.mocked(isConfirmedInTerminal).mockClear().mockResolvedValue(false);
     vi.mocked(execCommandForErrorOutput).mockClear().mockResolvedValue('');
@@ -70,7 +68,6 @@ describe('checkDependencies', () => {
             'npm rebuild fsevents @scope/tool --no-strict-allow-scripts',
             'npm install --strict-allow-scripts --no-audit --no-fund'
         ]);
-        expect(spawnCommandForOutput).toHaveBeenCalledWith(expect.any(String), 'npm', ['audit', '--json']);
     });
 
     it('skips moving pins and rebuilding when nothing is pinned, and pruning away from macOS', async () => {
