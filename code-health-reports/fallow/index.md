@@ -21,7 +21,7 @@
 
 | Metric | Value |
 |:-------|------:|
-| Total LOC | 4434 |
+| Total LOC | 4437 |
 | Avg Cyclomatic | 3.1 |
 | P90 Cyclomatic | 7 |
 | Cyclomatic units | Functions: 364, module scopes: 0, templates: 0 |
@@ -86,14 +86,14 @@
 | `src/actions/checkConfigFiles.ts` | 36.2 | 54 | 589 | 0.22 | 1 | cooling |
 | `src/actions/documentUsage.ts` | 25.9 | 26 | 426 | 0.21 | 1 | accelerating |
 | `src/actions/documentOpening.ts` | 23.7 | 28 | 465 | 0.20 | 1 | accelerating |
+| `src/actions/checkDependencies.ts` | 17.3 | 22 | 291 | 0.20 | 1 | stable |
 | `src/actions/documentQualitySecurity.ts` | 16.7 | 16 | 873 | 0.20 | 1 | stable |
-| `src/actions/checkDependencies.ts` | 15.6 | 21 | 288 | 0.20 | 1 | stable |
-| `src/utilities/cloudflare.ts` | 14.8 | 22 | 383 | 0.18 | 1 | stable |
-| `src/actions/publishProject.ts` | 12.8 | 13 | 134 | 0.18 | 1 | cooling |
-| `src/actions/auditDependencies.ts` | 12.1 | 13 | 255 | 0.24 | 2 | accelerating |
+| `src/utilities/cloudflare.ts` | 16.4 | 23 | 392 | 0.18 | 1 | stable |
+| `src/actions/publishProject.ts` | 14.3 | 14 | 138 | 0.18 | 1 | cooling |
+| `src/actions/auditDependencies.ts` | 14.2 | 14 | 336 | 0.24 | 2 | accelerating |
 | `src/utilities/apiReference.ts` | 10.1 | 4 | 413 | 0.49 | 1 | cooling |
 | `src/vite.ts` | 6.7 | 4 | 219 | 0.29 | 1 | accelerating |
-| `src/utilities/rustCrates.ts` | 6.5 | 5 | 232 | 0.24 | 1 | stable |
+| `src/utilities/rustCrates.ts` | 6.6 | 5 | 232 | 0.24 | 1 | stable |
 | `src/actions/documentContributingLicense.ts` | 5.8 | 6 | 139 | 0.17 | 1 | accelerating |
 | `src/actions/formatCode.ts` | 5.3 | 9 | 44 | 0.16 | 1 | stable |
 | `src/actions/documentApiReference.ts` | 4.3 | 13 | 772 | 0.08 | 1 | cooling |
@@ -112,15 +112,15 @@
 | File A | File B | Degree | Shared | Commits A | Commits B | Strong |
 |:-------|:-------|:-------|:-------|:----------|:----------|:-------|
 | `src/actions/formatCode.ts` | `src/actions/lintCode.ts` | 71% | 6 | 9 | 8 | **strong** |
-| `src/actions/auditDependencies.ts` | `src/actions/formatCode.ts` | 55% | 6 | 13 | 9 | **strong** |
-| `src/actions/auditDependencies.ts` | `src/actions/lintCode.ts` | 48% | 5 | 13 | 8 |  |
-| `src/actions/checkDependencies.ts` | `src/actions/formatCode.ts` | 47% | 7 | 21 | 9 |  |
+| `src/actions/auditDependencies.ts` | `src/actions/formatCode.ts` | 52% | 6 | 14 | 9 | **strong** |
+| `src/actions/checkDependencies.ts` | `src/actions/formatCode.ts` | 45% | 7 | 22 | 9 |  |
+| `src/actions/auditDependencies.ts` | `src/actions/lintCode.ts` | 45% | 5 | 14 | 8 |  |
 | `src/actions/documentContributingLicense.ts` | `src/actions/documentQualitySecurity.ts` | 45% | 5 | 6 | 16 |  |
-| `src/actions/checkDependencies.ts` | `src/actions/lintCode.ts` | 41% | 6 | 21 | 8 |  |
+| `src/actions/checkDependencies.ts` | `src/actions/lintCode.ts` | 40% | 6 | 22 | 8 |  |
 | `src/actions/documentOpening.ts` | `src/actions/documentUsage.ts` | 37% | 10 | 28 | 26 |  |
 | `src/actions/documentDependencies.ts` | `src/actions/formatCode.ts` | 36% | 8 | 36 | 9 |  |
-| `src/actions/auditDependencies.ts` | `src/actions/documentDependencies.ts` | 33% | 8 | 13 | 36 |  |
 | `src/actions/documentQualitySecurity.ts` | `src/actions/documentUsage.ts` | 33% | 7 | 16 | 26 |  |
+| `src/actions/auditDependencies.ts` | `src/actions/documentDependencies.ts` | 32% | 8 | 14 | 36 |  |
 | `src/actions/documentOpening.ts` | `src/actions/documentQualitySecurity.ts` | 32% | 7 | 28 | 16 |  |
 
 *Files that change together in the commit history with no import between them.*
@@ -131,7 +131,7 @@
 |:-----------|:---------|:--------------------|:-----|:---------------|
 | 10.4 | hidden coupling | low / medium | `src/actions/formatCode.ts` | Changes with lintCode.ts in 6 commits (71% coupling) without an import, make the dependency explicit or move the shared logic into one module |
 | 9.2 | hidden coupling | low / medium | `src/actions/lintCode.ts` | Changes with formatCode.ts in 6 commits (71% coupling) without an import, make the dependency explicit or move the shared logic into one module |
-| 8.8 | hidden coupling | medium / medium | `src/actions/auditDependencies.ts` | Changes with formatCode.ts in 6 commits (55% coupling) without an import, make the dependency explicit or move the shared logic into one module |
+| 9.0 | hidden coupling | medium / medium | `src/actions/auditDependencies.ts` | Changes with formatCode.ts in 6 commits (52% coupling) without an import, make the dependency explicit or move the shared logic into one module |
 
 ---
 

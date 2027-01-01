@@ -152,9 +152,9 @@ _Note: Sonda's Vite reports currently exclude CSS files, since Vite does not gen
 
 | Chunk/Module/File                                                     | Composition                                                                                   |
 | :-------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------- |
-| **All 4 files**                                                       | 119.0&nbsp;kB&nbsp;·&nbsp;gzip&nbsp;36.2&nbsp;kB                                              |
-| **dist/dpuse-development.es.js**                                      | 71.8&nbsp;kB&nbsp;·&nbsp;gzip&nbsp;23.3&nbsp;kB&nbsp;·&nbsp;60.4%&nbsp;of&nbsp;the&nbsp;build |
-| &nbsp;&nbsp;&nbsp;&nbsp;src → documentDependencies.ts + 22 more       | `███████████████████░`&nbsp;93.6%&nbsp;·&nbsp;67.2&nbsp;kB                                    |
+| **All 4 files**                                                       | 119.1&nbsp;kB&nbsp;·&nbsp;gzip&nbsp;36.3&nbsp;kB                                              |
+| **dist/dpuse-development.es.js**                                      | 71.9&nbsp;kB&nbsp;·&nbsp;gzip&nbsp;23.3&nbsp;kB&nbsp;·&nbsp;60.4%&nbsp;of&nbsp;the&nbsp;build |
+| &nbsp;&nbsp;&nbsp;&nbsp;src → documentDependencies.ts + 22 more       | `███████████████████░`&nbsp;93.6%&nbsp;·&nbsp;67.3&nbsp;kB                                    |
 | &nbsp;&nbsp;&nbsp;&nbsp;(bundler output, whitespace & JSON)           | `█░░░░░░░░░░░░░░░░░░░`&nbsp;6.4%&nbsp;·&nbsp;4.6&nbsp;kB                                      |
 | **dist/utilities-PDy1voxg.js**                                        | 35.1&nbsp;kB&nbsp;·&nbsp;gzip&nbsp;8.3&nbsp;kB&nbsp;·&nbsp;29.5%&nbsp;of&nbsp;the&nbsp;build  |
 | &nbsp;&nbsp;&nbsp;&nbsp;@dpuse/dpuse-shared → dist/dpuse-shared.es.js | `██████████░░░░░░░░░░`&nbsp;48.7%&nbsp;·&nbsp;17.1&nbsp;kB                                    |
@@ -242,6 +242,6 @@ For security vulnerabilities, see [Reporting Vulnerabilities](#reporting-vulnera
 
 This project is licensed under the MIT License, permitting free use, modification, and distribution.
 
-[MIT](./LICENSE) © 2026 Jonathan Terrell
+[MIT](./LICENSE) © 2027 Jonathan Terrell
 
 <!-- CONTRIBUTING_LICENSE_END -->
