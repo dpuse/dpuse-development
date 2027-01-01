@@ -132,12 +132,13 @@ describe('uploadDirectoryToR2', () => {
 });
 
 describe('uploadSampleDataToR2', () => {
-    it('uploads the application and file store folders, then their indexes, which are always checked before reuse', async () => {
+    it('uploads the application and file store folders, then their indexes, then the config, the last two always checked before reuse', async () => {
         await project.writeFiles({
             'public/application/people.csv': '',
             'public/fileStore/a.csv': '',
             'public/applicationIndex.json': '{}',
-            'public/fileStoreIndex.json': '{}'
+            'public/fileStoreIndex.json': '{}',
+            'config.json': '{}'
         });
         const bulkPuts = recordBulkPuts();
 
@@ -146,9 +147,11 @@ describe('uploadSampleDataToR2', () => {
         expect(bulkPuts.map(({ files }) => files.map(({ key }) => key))).toEqual([
             ['application/people.csv'],
             ['fileStore/a.csv'],
-            ['applicationIndex.json', 'fileStoreIndex.json']
+            ['applicationIndex.json', 'fileStoreIndex.json'],
+            ['config.json']
         ]);
-        expect(bulkPuts.at(-1)?.options).toEqual(['--content-type', 'application/json', '--cache-control', 'no-cache', '--jurisdiction=eu', '--remote', '--force']);
+        const options = ['--content-type', 'application/json', '--cache-control', 'no-cache', '--jurisdiction=eu', '--remote', '--force'];
+        expect(bulkPuts.slice(-2).map((bulkPut) => bulkPut.options)).toEqual([options, options]);
     });
 });
 

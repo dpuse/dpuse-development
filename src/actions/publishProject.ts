@@ -34,8 +34,8 @@ export async function publishProject(): Promise<void> {
 
         await registerModule(isDeployedByScript ? '3️⃣ ' : '2️⃣ ', packageJSON, configJSON, moduleTypeConfig);
 
-        // The sample data has no module to register. Its files and indexes go to R2; the workflow has already built the
-        // indexes with 'npm run build'.
+        // The sample data has no module to register. Its files, indexes and config go to R2; the workflow has already
+        // built the indexes with 'npm run build'.
         if (moduleTypeConfig.publishedTo === 'sampleData') {
             logStepHeader('3️⃣  Upload sample data');
             await uploadSampleDataToR2('public');

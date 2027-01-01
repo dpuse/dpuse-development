@@ -35,13 +35,16 @@ export async function uploadDirectoryToR2(sourceDirectory: string, uploadDirecto
     for (const [contentType, contentTypeFiles] of filesByContentType) await bulkPutToR2(SAMPLE_DATA_BUCKET, contentTypeFiles, ['--content-type', contentType]);
 }
 
-// Uploads the sample data: the 'application' and 'fileStore' folders, then their indexes. The indexes are always
-// checked with the server before a cached copy is reused, so a release is seen at once.
+// Uploads the sample data: the 'application' and 'fileStore' folders, then their indexes, then the project's config, which
+// tells dpuse-app the version. The config goes last, so the app never shows a version whose files are not there yet. The
+// indexes and the config are always checked with the server before a cached copy is reused, so a release is seen at once.
 export async function uploadSampleDataToR2(sourceDirectory: string): Promise<void> {
     await uploadDirectoryToR2(sourceDirectory, 'application');
     await uploadDirectoryToR2(sourceDirectory, 'fileStore');
     const indexFiles = ['applicationIndex.json', 'fileStoreIndex.json'].map((name) => ({ file: `${sourceDirectory}/${name}`, key: name }));
-    await bulkPutToR2(SAMPLE_DATA_BUCKET, indexFiles, ['--content-type', 'application/json', '--cache-control', 'no-cache']);
+    const options = ['--content-type', 'application/json', '--cache-control', 'no-cache'];
+    await bulkPutToR2(SAMPLE_DATA_BUCKET, indexFiles, options);
+    await bulkPutToR2(SAMPLE_DATA_BUCKET, [{ file: 'config.json', key: 'config.json' }], options);
 }
 
 // Sends the release secret, because dpuse-api lets only a release change the module list. Each project's publish
