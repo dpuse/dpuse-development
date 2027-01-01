@@ -14,7 +14,7 @@ const project = useTemporaryProject();
 describe('documentContributingLicense', () => {
     beforeEach(() => {
         vi.useFakeTimers({ toFake: ['Date'] });
-        vi.setSystemTime(new Date('2026-09-15T12:00:00Z'));
+        vi.setSystemTime(new Date('2027-09-15T12:00:00Z'));
     });
 
     afterEach(() => {
@@ -60,14 +60,23 @@ describe('documentContributingLicense', () => {
     });
 
     it.each([
-        ['Jonathan Terrell', Date.UTC(2026, 0, 1), '© 2026 Jonathan Terrell'],
-        [{ name: 'Jonathan Terrell  <terrell.jm@gmail.com>  (https://example.com)' }, null, '© 2026 Jonathan Terrell (https://example.com)']
+        ['Jonathan Terrell', Date.UTC(2027, 5, 1), '© 2027 Jonathan Terrell'],
+        [{ name: 'Jonathan Terrell  <terrell.jm@gmail.com>  (https://example.com)' }, null, '© 2027 Jonathan Terrell (https://example.com)']
     ])('names the author %j with the right copyright years', async (author, firstCreatedAt, expected) => {
         await writeProject({ author }, firstCreatedAt);
 
         await documentContributingLicense();
 
         expect(await project.readFile('README.md')).toContain(`[MIT](./LICENSE) ${expected}`);
+    });
+
+    it('starts the copyright years of a project without a date in 2027, whatever the year now', async () => {
+        vi.setSystemTime(new Date('2028-09-15T12:00:00Z'));
+        await writeProject({}, null);
+
+        await documentContributingLicense();
+
+        expect(await project.readFile('README.md')).toContain('[MIT](./LICENSE) © 2027-present Jonathan Terrell');
     });
 
     it('exits when the author is missing', async () => {

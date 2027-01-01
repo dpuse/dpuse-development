@@ -20,6 +20,10 @@ interface LicenseModuleConfig {
     firstCreatedAt?: number | null;
 }
 
+// ── Constants ────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+const FIRST_COPYRIGHT_YEAR = 2027; // For a project whose config gives no date of its own. Each project's LICENSE gives the same year.
+
 // ── Actions ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 /** Regenerates the README's Contributing and License sections. */
@@ -61,9 +65,7 @@ function resolveAuthorName(packageJSON: PackageJson): string {
 
 function resolveCopyrightYear(firstCreatedAt: number | null | undefined): string {
     const currentYear = new Date().getFullYear();
-    if (firstCreatedAt == null) return String(currentYear);
-
-    const startYear = new Date(firstCreatedAt).getFullYear();
+    const startYear = firstCreatedAt == null ? FIRST_COPYRIGHT_YEAR : new Date(firstCreatedAt).getFullYear();
     return startYear === currentYear ? String(currentYear) : `${String(startYear)}-present`;
 }
 
